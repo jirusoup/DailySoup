@@ -131,18 +131,28 @@ html, body {
 
 /* ----- Stats Panel ----- */
 .stats-panel {
-  background: var(--panel);
   padding: 12px 16px;
-  border-top: var(--pixel-border);
   display: flex;
   flex-direction: column;
   gap: 10px;
+  position: relative;
+}
+
+.stats-panel-background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  object-fit: fill;
+  pointer-events: none;
 }
 
 .stat-row {
   display: flex;
   align-items: center;
   gap: 10px;
+  position: relative;
 }
 
 .stat-icon {
