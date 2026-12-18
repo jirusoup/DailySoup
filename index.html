@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DailySoup</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="app">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="coins">
+        <span class="coin-icon">🪙</span>
+        <span id="coin-count">0</span>
+      </div>
+      <h1 class="game-title">DailySoup</h1>
+      <button class="icon-btn" id="settings-btn" title="Settings">⚙️</button>
+    </header>
+
+    <!-- Main Pet Area -->
+    <main class="pet-area">
+      <div class="room">
+        <div class="pet-container">
+          <img id="pet-sprite" src="assets/pet/Idle.gif" alt="Soupling" />
+        </div>
+        <p id="pet-status-text" class="status-text">Your Soupling is doing okay.</p>
+      </div>
+    </main>
+
+    <!-- Stats Panel -->
+    <section class="stats-panel">
+      <div class="stat-row" data-stat="hunger">
+        <img src="assets/ui/hunger_icon.png" alt="Hunger" class="stat-icon" />
+        <div class="stat-bar-bg">
+          <div class="stat-bar-fill hunger" id="bar-hunger"></div>
+        </div>
+        <span class="stat-value" id="val-hunger">100</span>
+      </div>
+      <div class="stat-row" data-stat="happiness">
+        <img src="assets/ui/happiness_icon.png" alt="Happiness" class="stat-icon" />
+        <div class="stat-bar-bg">
+          <div class="stat-bar-fill happiness" id="bar-happiness"></div>
+        </div>
+        <span class="stat-value" id="val-happiness">100</span>
+      </div>
+      <div class="stat-row" data-stat="energy">
+        <img src="assets/ui/energy_icon.png" alt="Energy" class="stat-icon" />
+        <div class="stat-bar-bg">
+          <div class="stat-bar-fill energy" id="bar-energy"></div>
+        </div>
+        <span class="stat-value" id="val-energy">100</span>
+      </div>
+      <div class="stat-row" data-stat="cleanliness">
+        <span class="stat-icon emoji-icon">🛁</span>
+        <div class="stat-bar-bg">
+          <div class="stat-bar-fill cleanliness" id="bar-cleanliness"></div>
+        </div>
+        <span class="stat-value" id="val-cleanliness">100</span>
+      </div>
+    </section>
+
+    <!-- Care Actions -->
+    <section class="care-actions">
+      <button class="care-btn" data-action="feed" title="Feed">
+        <span class="care-emoji">🍎</span>
+        <span class="care-label">Feed</span>
+      </button>
+      <button class="care-btn" data-action="play" title="Play">
+        <span class="care-emoji">🎾</span>
+        <span class="care-label">Play</span>
+      </button>
+      <button class="care-btn" data-action="sleep" title="Sleep">
+        <span class="care-emoji">😴</span>
+        <span class="care-label">Sleep</span>
+      </button>
+      <button class="care-btn" data-action="clean" title="Clean">
+        <span class="care-emoji">🚽</span>
+        <span class="care-label">Clean</span>
+      </button>
+    </section>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-screen="home">
+        <span>🏠</span>
+        <span>Home</span>
+      </button>
+      <button class="nav-btn" data-screen="planner">
+        <span>📅</span>
+        <span>Planner</span>
+      </button>
+      <button class="nav-btn" data-screen="games">
+        <span>🎮</span>
+        <span>Games</span>
+      </button>
+      <button class="nav-btn" data-screen="shop">
+        <span>🛒</span>
+        <span>Shop</span>
+      </button>
+    </nav>
+
+    <!-- Placeholder screens -->
+    <div id="screen-planner" class="screen hidden">
+      <div class="screen-content">
+        <h2>Daily Planner</h2>
+        <p>Coming in Phase 2!</p>
+        <p class="hint">Complete habits & tasks to earn coins.</p>
+        <button class="back-btn" data-back>← Back to Pet</button>
+      </div>
+    </div>
+
+    <div id="screen-games" class="screen hidden">
+      <div class="screen-content">
+        <h2>Mini Games</h2>
+        <p>Coming in Phase 4!</p>
+        <p class="hint">Play simple games to earn extra coins.</p>
+        <button class="back-btn" data-back>← Back to Pet</button>
+      </div>
+    </div>
+
+    <div id="screen-shop" class="screen hidden">
+      <div class="screen-content">
+        <h2>Shop</h2>
+        <p>Coming in Phase 3!</p>
+        <p class="hint">Buy food, clothes, toys & furniture.</p>
+        <button class="back-btn" data-back>← Back to Pet</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

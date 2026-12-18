@@ -1,0 +1,61 @@
+# DailySoup
+
+A cute Tamagotchi-inspired virtual pet game with a daily planner.
+
+Take care of your **Soupling**, complete habits, play mini-games, and customize your pet!
+
+## How to Play (Local)
+
+1. Download or clone this repository
+2. Open `index.html` in your browser  
+   (Make sure the whole folder is kept together — `index.html`, `style.css`, `game.js`, and the `assets` folder must stay in the same place)
+
+## How to Put This on GitHub
+
+### Option A – Using the GitHub website (easiest)
+
+1. Go to [https://github.com](https://github.com) and sign in
+2. Click the **+** button → **New repository**
+3. Name it `dailysoup` (or any name you like)
+4. Click **Create repository**
+5. On the next page, click **uploading an existing file**
+6. Drag the entire contents of the `dailysoup` folder into the upload area:
+   - `index.html`
+   - `style.css`
+   - `game.js`
+   - `README.md`
+   - `assets` folder (with everything inside it)
+7. Click **Commit changes**
+
+### Option B – Enable free online play (GitHub Pages)
+
+After the files are on GitHub:
+
+1. Go to your repository
+2. Click **Settings** → **Pages** (left sidebar)
+3. Under "Source", select **Deploy from a branch**
+4. Choose branch `main` and folder `/ (root)`
+5. Click **Save**
+6. After a minute, your game will be live at:  
+   `https://YOUR-USERNAME.github.io/dailysoup/`
+
+## Current Features (Phase 1)
+
+- Care for your Soupling (Feed, Play, Sleep, Clean)
+- 4 stats: Hunger, Happiness, Energy, Cleanliness
+- Mood changes based on stats (uses your pixel art)
+- Coins system
+- Progress saves in the browser
+- Mobile-friendly layout
+
+## Coming Soon
+
+- Daily Planner (habits + tasks → coins)
+- Shop (food, clothes, furniture)
+- Mini-games
+- Multiple Souplings + egg hatching
+
+## Credits
+
+Art by the creator of DailySoup  
+Code structure by Grok
