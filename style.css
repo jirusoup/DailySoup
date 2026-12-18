@@ -79,9 +79,15 @@ html, body {
 .icon-btn {
   background: none;
   border: none;
-  font-size: 20px;
   cursor: pointer;
   padding: 4px;
+}
+
+.settings-icon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
 }
 
 /* ----- Pet Area ----- */
