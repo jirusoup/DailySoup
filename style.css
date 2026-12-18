@@ -145,6 +145,7 @@ html, body {
   height: 100%;
   max-width: 100%;
   object-fit: fill;
+  z-index: 0;
   pointer-events: none;
 }
 
@@ -153,6 +154,7 @@ html, body {
   align-items: center;
   gap: 10px;
   position: relative;
+  z-index: 1;
 }
 
 .stat-icon {
