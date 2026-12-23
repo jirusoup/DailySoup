@@ -50,7 +50,8 @@ After the files are on GitHub:
 - Status decay continues while the game is closed and is calculated from elapsed time
 - Pet appearance gets dirty over time and is reset by bathing
 - Decay and care balance settings are configurable in `STATUS_CONFIG` in `game.js`
-- Coins system
+- Daily gift awards 5, 10, or 15 coins once per local calendar day
+- Coin balance and daily gift claims save with the player profile
 - Progress saves in the browser
 - Mobile-friendly layout
 

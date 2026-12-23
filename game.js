@@ -42,6 +42,7 @@ const STATUS_CONFIG = {
 const HOUR_MS = 60 * 60 * 1000;
 const SAVE_INTERVAL_MS = 15 * 1000;
 const DEFAULT_STATE = {
+  coins: 0,
   hunger: 100,
   happiness: 100,
   energy: 100,
@@ -49,6 +50,7 @@ const DEFAULT_STATE = {
   appearance: 0,
   criticalHungerMs: 0,
   neglectedNeedsMs: 0,
+  lastGiftDate: '',
   lastUpdate: Date.now(),
 };
 
@@ -57,6 +59,11 @@ const petContainer = $('.pet-container');
 const room = $('.room');
 const petStatusText = $('#pet-status-text');
 const gamePetSprite = $('#pet-sprite');
+const coinCount = $('#coin-count');
+const dailyGiftButton = $('#daily-gift-btn');
+const dailyGiftImage = dailyGiftButton.querySelector('img');
+const dailyGiftFallback = dailyGiftButton.querySelector('.daily-gift-fallback');
+const dailyGiftMessage = $('#daily-gift-message');
 const statElements = {
   hunger: { bar: $('#bar-hunger'), value: $('#val-hunger') },
   happiness: { bar: $('#bar-happiness'), value: $('#val-happiness') },
@@ -70,6 +77,13 @@ let petName = 'Soupling';
 
 function clamp(value) {
   return Math.max(0, Math.min(100, value));
+}
+
+function getLocalDateKey(timestamp = Date.now()) {
+  const date = new Date(timestamp);
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
 }
 
 function getSaveKey(profile) {
@@ -151,6 +165,9 @@ function updateForElapsedTime(now = Date.now()) {
 }
 
 function render() {
+  coinCount.textContent = String(state.coins);
+  dailyGiftButton.hidden = state.lastGiftDate === getLocalDateKey();
+
   for (const [name, elements] of Object.entries(statElements)) {
     const value = Math.round(clamp(state[name]));
     elements.bar.style.width = `${value}%`;
@@ -187,13 +204,15 @@ function render() {
 }
 
 function save() {
-  if (!saveKey) return;
+  if (!saveKey) return false;
   try {
     localStorage.setItem(saveKey, JSON.stringify(state));
     lastSavedAt = Date.now();
+    return true;
   } catch (error) {
     console.error('Failed to save pet status', error);
     petStatusText.textContent = 'Could not save your pet status. Check browser storage.';
+    return false;
   }
 }
 
@@ -218,6 +237,8 @@ function load(profile) {
   for (const name of Object.keys(statElements)) {
     state[name] = Number.isFinite(state[name]) ? clamp(state[name]) : DEFAULT_STATE[name];
   }
+  state.coins = Number.isFinite(state.coins) ? Math.max(0, Math.floor(state.coins)) : 0;
+  state.lastGiftDate = typeof state.lastGiftDate === 'string' ? state.lastGiftDate : '';
   state.appearance = Number.isFinite(state.appearance) ? clamp(state.appearance) : 0;
   state.health = Number.isFinite(state.health) ? clamp(state.health) : DEFAULT_STATE.health;
   state.criticalHungerMs = Number.isFinite(state.criticalHungerMs)
@@ -256,6 +277,41 @@ function care(actionName) {
 
   render();
   save();
+}
+
+function claimDailyGift() {
+  const today = getLocalDateKey();
+  if (!saveKey || state.lastGiftDate === today) return;
+
+  const reward = [5, 10, 15][Math.floor(Math.random() * 3)];
+  const previousCoins = state.coins;
+  const previousGiftDate = state.lastGiftDate;
+  state.coins += reward;
+  state.lastGiftDate = today;
+
+  if (!save()) {
+    state.coins = previousCoins;
+    state.lastGiftDate = previousGiftDate;
+    render();
+    dailyGiftMessage.textContent = 'Could not save your gift. Please try again.';
+    return;
+  }
+
+  dailyGiftMessage.textContent = `You received ${reward} coins!`;
+  render();
+}
+
+dailyGiftButton.addEventListener('click', claimDailyGift);
+dailyGiftImage.addEventListener('error', () => {
+  dailyGiftImage.hidden = true;
+});
+dailyGiftImage.addEventListener('load', () => {
+  dailyGiftFallback.hidden = true;
+});
+if (dailyGiftImage.complete && dailyGiftImage.naturalWidth === 0) {
+  dailyGiftImage.hidden = true;
+} else if (dailyGiftImage.complete) {
+  dailyGiftFallback.hidden = true;
 }
 
 document.addEventListener('dailysoup:profile-ready', (event) => {
