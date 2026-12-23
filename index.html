@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>DailySoup</title>
-  <link rel="stylesheet" href="style.css?v=12" />
+  <link rel="stylesheet" href="style.css?v=13" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -40,31 +40,38 @@
       <div class="stat-row" data-stat="hunger">
         <img src="assets/ui/hunger.png" alt="Hunger" class="stat-icon" />
         <div class="stat-bar-bg">
-          <div class="stat-bar-fill hunger" id="bar-hunger"></div>
+          <div class="stat-bar-fill hunger" id="bar-hunger" role="progressbar" aria-label="Hunger" aria-valuemin="0" aria-valuemax="100"></div>
         </div>
         <span class="stat-value" id="val-hunger">100</span>
       </div>
       <div class="stat-row" data-stat="happiness">
         <img src="assets/ui/happiness.png" alt="Happiness" class="stat-icon" />
         <div class="stat-bar-bg">
-          <div class="stat-bar-fill happiness" id="bar-happiness"></div>
+          <div class="stat-bar-fill happiness" id="bar-happiness" role="progressbar" aria-label="Happiness" aria-valuemin="0" aria-valuemax="100"></div>
         </div>
         <span class="stat-value" id="val-happiness">100</span>
       </div>
-      <div class="stat-row" data-stat="energy">
-        <img src="assets/ui/energy.png" alt="Energy" class="stat-icon" />
+      <div class="stat-row" data-stat="health">
+        <span class="emoji-icon" role="img" aria-label="Health">❤️</span>
         <div class="stat-bar-bg">
-          <div class="stat-bar-fill energy" id="bar-energy"></div>
+          <div class="stat-bar-fill health" id="bar-health" role="progressbar" aria-label="Health" aria-valuemin="0" aria-valuemax="100"></div>
         </div>
-        <span class="stat-value" id="val-energy">100</span>
+        <span class="stat-value" id="val-health">100</span>
       </div>
-      <div class="stat-row" data-stat="cleanliness">
-        <img src="assets/ui/toilet.png" alt="Toilet" class="stat-icon" />
-        <div class="stat-bar-bg">
-             <div class="stat-bar-fill cleanliness" id="bar-cleanliness"></div>
-        </div>
-          <span class="stat-value" id="val-cleanliness">100</span>
-      </div>
+    </section>
+    <section class="care-actions" aria-label="Pet care">
+      <button class="care-btn" type="button" data-action="feed">
+        <span class="care-emoji" aria-hidden="true">🍲</span>
+        <span class="care-label">Feed</span>
+      </button>
+      <button class="care-btn" type="button" data-action="play">
+        <span class="care-emoji" aria-hidden="true">🧸</span>
+        <span class="care-label">Play</span>
+      </button>
+      <button class="care-btn" type="button" data-action="bath">
+        <span class="care-emoji" aria-hidden="true">🛁</span>
+        <span class="care-label">Bath</span>
+      </button>
     </section>
     <section class="screen profile-screen" id="profile-screen" aria-labelledby="profile-title">
       <form class="profile-content" id="profile-form">
@@ -102,5 +109,6 @@
     </section>
   </div>
   <script src="profile.js" defer></script>
+  <script src="game.js" defer></script>
 </body>
 </html>

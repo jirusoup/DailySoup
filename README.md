@@ -41,9 +41,13 @@ After the files are on GitHub:
 
 ## Current Features (Phase 1)
 
-- Care for your Soupling (Feed, Play, Sleep, Clean)
-- 4 stats: Hunger, Happiness, Energy, Cleanliness
-- Mood changes based on stats (uses your pixel art)
+- Care for your Soupling (Feed, Play, Bath)
+- Hunger, Happiness, and Health status bars
+- Hunger reaches 0 after 12 hours; Happiness reaches 0 after 18 hours
+- Health only declines after Hunger stays at or below 10 for 6 hours
+- Status decay continues while the game is closed and is calculated from elapsed time
+- Pet appearance gets dirty over time and is reset by bathing
+- Decay and care balance settings are configurable in `STATUS_CONFIG` in `game.js`
 - Coins system
 - Progress saves in the browser
 - Mobile-friendly layout

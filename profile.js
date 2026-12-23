@@ -16,6 +16,7 @@ function applyProfile(profile) {
   statusText.textContent = `Welcome, ${profile.playerName}! ${profile.petName} is ready to see you.`;
   petSprite.alt = profile.petName;
   profileScreen.classList.add('hidden');
+  document.dispatchEvent(new CustomEvent('dailysoup:profile-ready', { detail: profile }));
 }
 
 try {
