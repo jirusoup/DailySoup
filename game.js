@@ -17,6 +17,15 @@ const STATUS_CONFIG = {
     dirtPerHour: 2,
     dirtyAt: 50,
   },
+  mood: {
+    sadBelow: 50,
+    angryBelow: 35,
+    sprites: {
+      idle: 'assets/pet/idle.gif',
+      sad: 'assets/pet/sad.gif',
+      angry: 'assets/pet/angry.gif',
+    },
+  },
   care: {
     feed: { hunger: 35, happiness: 2, health: 6 },
     play: { hunger: -5, happiness: 25, health: 2 },
@@ -39,6 +48,7 @@ const $ = (selector) => document.querySelector(selector);
 const petContainer = $('.pet-container');
 const room = $('.room');
 const petStatusText = $('#pet-status-text');
+const petSprite = $('#pet-sprite');
 const statElements = {
   hunger: { bar: $('#bar-hunger'), value: $('#val-hunger') },
   happiness: { bar: $('#bar-happiness'), value: $('#val-happiness') },
@@ -113,6 +123,17 @@ function render() {
   const isDirty = state.appearance >= STATUS_CONFIG.appearance.dirtyAt;
   petContainer.classList.toggle('is-dirty', isDirty);
   room.classList.toggle('is-dirty', isDirty);
+
+  const lowestStatus = Math.min(state.hunger, state.happiness, state.health);
+  const mood = lowestStatus < STATUS_CONFIG.mood.angryBelow
+    ? 'angry'
+    : lowestStatus < STATUS_CONFIG.mood.sadBelow
+      ? 'sad'
+      : 'idle';
+  if (petSprite.dataset.mood !== mood) {
+    petSprite.dataset.mood = mood;
+    petSprite.src = STATUS_CONFIG.mood.sprites[mood];
+  }
 
   if (state.hunger <= STATUS_CONFIG.hunger.criticalAt) {
     petStatusText.textContent = `${petName} is very hungry. Please feed them soon.`;

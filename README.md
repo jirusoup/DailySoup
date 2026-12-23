@@ -45,6 +45,7 @@ After the files are on GitHub:
 - Hunger, Happiness, and Health status bars
 - Hunger reaches 0 after 12 hours; Happiness reaches 0 after 18 hours
 - Health only declines after Hunger stays at or below 10 for 6 hours
+- Pet sprite changes to sad below 50 and angry below 35 in any status
 - Status decay continues while the game is closed and is calculated from elapsed time
 - Pet appearance gets dirty over time and is reset by bathing
 - Decay and care balance settings are configurable in `STATUS_CONFIG` in `game.js`
