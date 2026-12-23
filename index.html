@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>DailySoup</title>
-  <link rel="stylesheet" href="style.css?v=15" />
+  <link rel="stylesheet" href="style.css?v=16" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -24,17 +24,7 @@
       </button>
     </header>
 
-    <!-- Main Pet Area -->
-    <main class="pet-area">
-      <div class="room">
-        <div class="pet-container">
-          <img id="pet-sprite" src="assets/pet/idle.gif" alt="Soupling" />
-        </div>
-        <p id="pet-status-text" class="status-text">Your Soupling is doing okay.</p>
-      </div>
-    </main>
-
-        <!-- Stats Panel -->
+    <!-- Stats Panel -->
     <section class="stats-panel">
       <img src="assets/ui/statuspanel.png" alt="" class="stats-panel-background" aria-hidden="true" />
       <div class="stat-row" data-stat="hunger">
@@ -59,7 +49,19 @@
         <span class="stat-value" id="val-energy">100</span>
       </div>
     </section>
+
+    <!-- Main Pet Area -->
+    <main class="pet-area">
+      <div class="room">
+        <div class="pet-container">
+          <img id="pet-sprite" src="assets/pet/idle.gif" alt="Soupling" />
+        </div>
+        <p id="pet-status-text" class="status-text">Your Soupling is doing okay.</p>
+      </div>
+    </main>
+
     <nav class="bottom-nav" id="bottom-nav" aria-label="Game navigation">
+      <img src="assets/ui/statuspanel.png" alt="" class="bottom-nav-background" aria-hidden="true" />
       <button class="nav-btn" type="button" data-open-screen="calendar">
         <span class="nav-icon">
           <img src="assets/ui/calendar.png" alt="" />
@@ -213,7 +215,7 @@
     </section>
   </div>
   <script src="profile.js" defer></script>
-  <script src="game.js" defer></script>
+  <script src="game.js?v=2" defer></script>
   <script src="navigation.js?v=2" defer></script>
 </body>
 </html>

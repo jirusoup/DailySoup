@@ -56,7 +56,7 @@ const $ = (selector) => document.querySelector(selector);
 const petContainer = $('.pet-container');
 const room = $('.room');
 const petStatusText = $('#pet-status-text');
-const petSprite = $('#pet-sprite');
+const gamePetSprite = $('#pet-sprite');
 const statElements = {
   hunger: { bar: $('#bar-hunger'), value: $('#val-hunger') },
   happiness: { bar: $('#bar-happiness'), value: $('#val-happiness') },
@@ -168,9 +168,9 @@ function render() {
     : lowestStatus < STATUS_CONFIG.mood.sadBelow
       ? 'sad'
       : 'idle';
-  if (petSprite.dataset.mood !== mood) {
-    petSprite.dataset.mood = mood;
-    petSprite.src = STATUS_CONFIG.mood.sprites[mood];
+  if (gamePetSprite.dataset.mood !== mood) {
+    gamePetSprite.dataset.mood = mood;
+    gamePetSprite.src = STATUS_CONFIG.mood.sprites[mood];
   }
 
   if (state.hunger <= STATUS_CONFIG.hunger.criticalAt) {
