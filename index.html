@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>DailySoup</title>
-  <link rel="stylesheet" href="style.css?v=13" />
+  <link rel="stylesheet" href="style.css?v=14" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -73,6 +73,94 @@
         <span class="care-label">Bath</span>
       </button>
     </section>
+    <nav class="bottom-nav" id="bottom-nav" aria-label="Game navigation" hidden>
+      <button class="nav-btn" type="button" data-open-screen="calendar">
+        <span class="nav-icon">
+          <span class="nav-icon-fallback" aria-hidden="true">🗓</span>
+          <img src="assets/ui/calendar.png" alt="" />
+        </span>
+        <span>Calendar</span>
+      </button>
+      <button class="nav-btn" type="button" data-open-screen="closet">
+        <span class="nav-icon">
+          <span class="nav-icon-fallback" aria-hidden="true">👕</span>
+          <img src="assets/ui/closet.png" alt="" />
+        </span>
+        <span>Closet</span>
+      </button>
+      <button class="nav-btn" type="button" data-open-screen="games">
+        <span class="nav-icon">
+          <span class="nav-icon-fallback" aria-hidden="true">🎮</span>
+          <img src="assets/ui/games.png" alt="" />
+        </span>
+        <span>Games</span>
+      </button>
+      <button class="nav-btn" type="button" data-open-screen="shop">
+        <span class="nav-icon">
+          <span class="nav-icon-fallback" aria-hidden="true">🛍</span>
+          <img src="assets/ui/shop.png" alt="" />
+        </span>
+        <span>Shop</span>
+      </button>
+    </nav>
+
+    <section class="screen destination-screen hidden" id="calendar-screen" aria-labelledby="calendar-title" aria-hidden="true">
+      <div class="destination-content">
+        <h2 id="calendar-title">Calendar</h2>
+        <p>This page is coming soon!</p>
+        <button class="back-btn" type="button" data-back="home">Back to bedroom</button>
+      </div>
+    </section>
+    <section class="screen destination-screen hidden" id="closet-screen" aria-labelledby="closet-title" aria-hidden="true">
+      <div class="destination-content">
+        <h2 id="closet-title">Closet</h2>
+        <p>This page is coming soon!</p>
+        <button class="back-btn" type="button" data-back="home">Back to bedroom</button>
+      </div>
+    </section>
+    <section class="screen destination-screen hidden" id="games-screen" aria-labelledby="games-title" aria-hidden="true">
+      <div class="destination-content">
+        <h2 id="games-title">Games</h2>
+        <p>This page is coming soon!</p>
+        <button class="back-btn" type="button" data-back="home">Back to bedroom</button>
+      </div>
+    </section>
+    <section class="screen destination-screen hidden" id="shop-screen" aria-labelledby="shop-title" aria-hidden="true">
+      <div class="destination-content">
+        <h2 id="shop-title">Shop</h2>
+        <div class="shop-categories">
+          <button class="destination-btn" type="button" data-open-screen="clothes">
+            <span class="destination-icon">
+              <span class="nav-icon-fallback" aria-hidden="true">👗</span>
+              <img src="assets/ui/clothes.png" alt="" />
+            </span>
+            <span>Clothes</span>
+          </button>
+          <button class="destination-btn" type="button" data-open-screen="grocery">
+            <span class="destination-icon">
+              <span class="nav-icon-fallback" aria-hidden="true">🛒</span>
+              <img src="assets/ui/grocery.png" alt="" />
+            </span>
+            <span>Grocery</span>
+          </button>
+        </div>
+        <button class="back-btn" type="button" data-back="home">Back to bedroom</button>
+      </div>
+    </section>
+    <section class="screen destination-screen hidden" id="clothes-screen" aria-labelledby="clothes-title" aria-hidden="true">
+      <div class="destination-content">
+        <h2 id="clothes-title">Clothes</h2>
+        <p>Clothes shop coming soon!</p>
+        <button class="back-btn" type="button" data-back="shop">Back to shop</button>
+      </div>
+    </section>
+    <section class="screen destination-screen hidden" id="grocery-screen" aria-labelledby="grocery-title" aria-hidden="true">
+      <div class="destination-content">
+        <h2 id="grocery-title">Grocery</h2>
+        <p>Grocery shop coming soon!</p>
+        <button class="back-btn" type="button" data-back="shop">Back to shop</button>
+      </div>
+    </section>
     <section class="screen profile-screen" id="profile-screen" aria-labelledby="profile-title">
       <form class="profile-content" id="profile-form">
         <p class="profile-eyebrow">WELCOME TO DAILY SOUP</p>
@@ -110,5 +198,6 @@
   </div>
   <script src="profile.js" defer></script>
   <script src="game.js" defer></script>
+  <script src="navigation.js" defer></script>
 </body>
 </html>

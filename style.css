@@ -300,9 +300,14 @@ html, body {
 .bottom-nav {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
+  flex-shrink: 0;
   background: #0d0d1a;
   border-top: var(--pixel-border);
-  padding: 6px 0 env(safe-area-inset-bottom, 8px);
+  padding: 6px 0 max(env(safe-area-inset-bottom), 6px);
+}
+
+.bottom-nav[hidden] {
+  display: none;
 }
 
 .nav-btn {
@@ -314,18 +319,99 @@ html, body {
   border: none;
   color: var(--text-dim);
   font-family: inherit;
-  font-size: 8px;
-  padding: 8px 4px;
+  font-size: 7px;
+  line-height: 1.5;
+  padding: 4px 2px;
   cursor: pointer;
   transition: color 0.15s;
 }
 
-.nav-btn span:first-child {
-  font-size: 20px;
+.nav-icon,
+.destination-icon {
+  width: 36px;
+  height: 36px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 24px;
+}
+
+.nav-icon img,
+.destination-icon img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
 }
 
 .nav-btn.active {
   color: var(--accent);
+}
+
+.destination-screen {
+  overflow-y: auto;
+  background:
+    radial-gradient(ellipse at 50% 20%, #2d1b4e 0%, transparent 58%),
+    var(--bg);
+}
+
+.destination-content {
+  width: 100%;
+  max-width: 340px;
+  text-align: center;
+}
+
+.destination-content h2 {
+  margin-bottom: 20px;
+  color: #6bfaae;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.destination-content p {
+  margin-bottom: 24px;
+  color: var(--text-dim);
+  font-size: 9px;
+  line-height: 1.8;
+}
+
+.destination-content > .back-btn {
+  width: 100%;
+  min-height: 48px;
+}
+
+.shop-categories {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.destination-btn {
+  min-height: 124px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 8px;
+  background: var(--accent-2);
+  border: 3px solid #000;
+  border-radius: 10px;
+  box-shadow: 0 4px 0 #000;
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 8px;
+}
+
+.destination-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #000;
 }
 
 /* ----- Overlay Screens ----- */
