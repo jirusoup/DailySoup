@@ -213,6 +213,29 @@ html, body {
   text-shadow: 1px 1px #000;
 }
 
+.pet-action-fab {
+  position: absolute;
+  top: 12px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.feed-fab { left: 60px; }
+.toys-fab { left: 108px; }
+
 .room {
   display: flex;
   flex-direction: column;
@@ -461,6 +484,14 @@ html, body {
     var(--bg);
 }
 
+.food-destination-screen {
+  align-items: flex-start;
+}
+
+.food-destination-screen .destination-content {
+  margin: auto;
+}
+
 .screen-close {
   position: absolute;
   top: max(12px, env(safe-area-inset-top));
@@ -519,6 +550,135 @@ html, body {
   gap: 10px;
   width: 100%;
   min-height: 48px;
+}
+
+.food-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 20px;
+}
+
+.food-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  min-height: 154px;
+  padding: 10px 8px;
+  border: 3px solid #000;
+  border-radius: 10px;
+  background: #202b47;
+  color: var(--text);
+  font-family: inherit;
+  text-align: center;
+}
+
+button.food-card {
+  cursor: pointer;
+}
+
+button.food-card:active {
+  transform: translateY(2px);
+}
+
+.food-picture {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  font-size: 32px;
+}
+
+.food-picture img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.food-picture img[hidden] {
+  display: none;
+}
+
+.food-name {
+  font-size: 8px;
+  line-height: 1.6;
+}
+
+.food-details {
+  color: var(--text-dim);
+  font-size: 7px;
+  line-height: 1.6;
+}
+
+.food-empty {
+  grid-column: 1 / -1;
+  margin: 0 0 12px !important;
+}
+
+.food-buy {
+  width: 100%;
+  min-height: 34px;
+  border: 2px solid #000;
+  border-radius: 6px;
+  background: var(--accent-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 7px;
+  cursor: pointer;
+}
+
+.food-buy:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.food-message {
+  min-height: 1.8em;
+  margin-bottom: 8px !important;
+}
+
+.feed-confirm-dialog {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: min(320px, calc(100vw - 32px));
+  padding: 24px;
+  border: 3px solid #000;
+  border-radius: 12px;
+  background: #11182c;
+  color: var(--text);
+  text-align: center;
+  font-family: inherit;
+  z-index: 100;
+}
+
+.feed-confirm-dialog::backdrop {
+  background: #000a;
+}
+
+.feed-confirm-dialog h2 {
+  margin-bottom: 20px;
+  color: #6bfaae;
+  font-size: 10px;
+  line-height: 1.8;
+}
+
+.feed-confirm-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.feed-confirm-actions .back-btn {
+  min-width: 88px;
 }
 
 .back-icon {

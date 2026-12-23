@@ -1,6 +1,16 @@
 /* ===== DailySoup - Pet Status and Care ===== */
 
 const GAME_SAVE_PREFIX = 'dailysoup_game_v1:';
+const FOOD_ITEMS = [
+  { id: 'apple', name: 'Apple', price: 2, hunger: 20, emoji: '🍎' },
+  { id: 'banana', name: 'Banana', price: 2, hunger: 20, emoji: '🍌' },
+  { id: 'candy', name: 'Candy', price: 5, hunger: 25, emoji: '🍬' },
+  { id: 'dango', name: 'Dango', price: 5, hunger: 25, emoji: '🍡' },
+  { id: 'friedegg', name: 'Fried Egg', price: 2, hunger: 20, emoji: '🍳' },
+  { id: 'meat', name: 'Meat', price: 10, hunger: 40, emoji: '🍖' },
+  { id: 'milk', name: 'Milk', price: 2, hunger: 20, emoji: '🥛' },
+  { id: 'popsicle', name: 'Popsicle', price: 5, hunger: 20, emoji: '🍧' },
+];
 const STATUS_CONFIG = {
   hunger: {
     pointsPerHour: 100 / 12,
@@ -43,6 +53,7 @@ const HOUR_MS = 60 * 60 * 1000;
 const SAVE_INTERVAL_MS = 15 * 1000;
 const DEFAULT_STATE = {
   coins: 0,
+  inventory: {},
   hunger: 100,
   happiness: 100,
   energy: 100,
@@ -64,6 +75,15 @@ const dailyGiftButton = $('#daily-gift-btn');
 const dailyGiftImage = dailyGiftButton.querySelector('img');
 const dailyGiftFallback = dailyGiftButton.querySelector('.daily-gift-fallback');
 const dailyGiftMessage = $('#daily-gift-message');
+const groceryCoinCount = $('#grocery-coin-count');
+const groceryItems = $('#grocery-items');
+const groceryMessage = $('#grocery-message');
+const foodInventory = $('#food-inventory');
+const foodInventoryMessage = $('#food-inventory-message');
+const feedConfirmDialog = $('#feed-confirm-dialog');
+const feedConfirmTitle = $('#feed-confirm-title');
+const feedConfirmYes = $('#feed-confirm-yes');
+const feedConfirmNo = $('#feed-confirm-no');
 const statElements = {
   hunger: { bar: $('#bar-hunger'), value: $('#val-hunger') },
   happiness: { bar: $('#bar-happiness'), value: $('#val-happiness') },
@@ -74,6 +94,7 @@ let state = { ...DEFAULT_STATE };
 let saveKey = null;
 let lastSavedAt = 0;
 let petName = 'Soupling';
+let pendingFoodId = null;
 
 function clamp(value) {
   return Math.max(0, Math.min(100, value));
@@ -166,7 +187,10 @@ function updateForElapsedTime(now = Date.now()) {
 
 function render() {
   coinCount.textContent = String(state.coins);
+  groceryCoinCount.textContent = String(state.coins);
   dailyGiftButton.hidden = state.lastGiftDate === getLocalDateKey();
+  renderFoodShop();
+  renderFoodInventory();
 
   for (const [name, elements] of Object.entries(statElements)) {
     const value = Math.round(clamp(state[name]));
@@ -203,6 +227,153 @@ function render() {
   }
 }
 
+function getFoodItem(foodId) {
+  return FOOD_ITEMS.find((item) => item.id === foodId);
+}
+
+function createFoodCard(item, mode) {
+  const isShop = mode === 'shop';
+  const card = document.createElement(isShop ? 'article' : 'button');
+  card.className = 'food-card';
+  if (!isShop) {
+    card.type = 'button';
+    card.dataset.feedFood = item.id;
+    card.setAttribute('aria-label', `Feed ${petName} ${item.name}`);
+  }
+
+  const picture = document.createElement('span');
+  picture.className = 'food-picture';
+  picture.setAttribute('aria-hidden', 'true');
+  const fallback = document.createElement('span');
+  fallback.textContent = item.emoji;
+  const image = document.createElement('img');
+  image.src = `assets/assets/shop/food/${item.id}.png`;
+  image.alt = '';
+  image.addEventListener('error', () => {
+    image.hidden = true;
+  }, { once: true });
+  image.addEventListener('load', () => {
+    fallback.hidden = true;
+  }, { once: true });
+  if (image.complete && image.naturalWidth === 0) image.hidden = true;
+  if (image.complete && image.naturalWidth > 0) fallback.hidden = true;
+  picture.append(fallback, image);
+
+  const name = document.createElement('span');
+  name.className = 'food-name';
+  name.textContent = item.name;
+  const details = document.createElement('span');
+  details.className = 'food-details';
+  details.textContent = `Hunger +${item.hunger} · Happiness +10`;
+  card.append(picture, name, details);
+
+  if (isShop) {
+    const owned = document.createElement('span');
+    owned.className = 'food-details';
+    owned.textContent = `Owned: ${state.inventory[item.id] || 0}`;
+    const buyButton = document.createElement('button');
+    buyButton.className = 'food-buy';
+    buyButton.type = 'button';
+    buyButton.dataset.buyFood = item.id;
+    buyButton.textContent = `Buy · ${item.price} coins`;
+    buyButton.disabled = state.coins < item.price;
+    card.append(owned, buyButton);
+  }
+
+  return card;
+}
+
+function renderFoodShop() {
+  groceryItems.replaceChildren(...FOOD_ITEMS.map((item) => createFoodCard(item, 'shop')));
+}
+
+function renderFoodInventory() {
+  const ownedItems = FOOD_ITEMS.filter((item) => (state.inventory[item.id] || 0) > 0);
+  if (ownedItems.length === 0) {
+    const emptyMessage = document.createElement('p');
+    emptyMessage.className = 'food-empty';
+    emptyMessage.textContent = 'You have no food yet. Visit the Grocery shop to buy some.';
+    foodInventory.replaceChildren(emptyMessage);
+    return;
+  }
+
+  foodInventory.replaceChildren(...ownedItems.map((item) => {
+    const card = createFoodCard(item, 'inventory');
+    const quantity = document.createElement('span');
+    quantity.className = 'food-details';
+    quantity.textContent = `Owned: ${state.inventory[item.id]}`;
+    card.append(quantity);
+    return card;
+  }));
+}
+
+function buyFood(foodId) {
+  const item = getFoodItem(foodId);
+  if (!item || !saveKey) return;
+  if (state.coins < item.price) {
+    groceryMessage.textContent = `You need ${item.price} coins to buy ${item.name}.`;
+    return;
+  }
+
+  updateForElapsedTime();
+  const previousCoins = state.coins;
+  const previousQuantity = state.inventory[item.id] || 0;
+  state.coins -= item.price;
+  state.inventory[item.id] = previousQuantity + 1;
+  if (!save()) {
+    state.coins = previousCoins;
+    state.inventory[item.id] = previousQuantity;
+    render();
+    groceryMessage.textContent = `Could not save your ${item.name} purchase. Please try again.`;
+    return;
+  }
+
+  render();
+  groceryMessage.textContent = `You bought ${item.name}!`;
+}
+
+function requestFeed(foodId) {
+  const item = getFoodItem(foodId);
+  if (!item || !saveKey || (state.inventory[item.id] || 0) < 1) return;
+  pendingFoodId = item.id;
+  feedConfirmTitle.textContent = `Feed ${petName} ${item.name}?`;
+  feedConfirmDialog.showModal();
+}
+
+function feedFood(foodId) {
+  const item = getFoodItem(foodId);
+  if (!item || !saveKey || (state.inventory[item.id] || 0) < 1) return;
+
+  updateForElapsedTime();
+  const previousHunger = state.hunger;
+  const previousHappiness = state.happiness;
+  const previousQuantity = state.inventory[item.id];
+  state.hunger = clamp(state.hunger + item.hunger);
+  state.happiness = clamp(state.happiness + 10);
+  state.inventory[item.id] -= 1;
+  if (state.hunger > STATUS_CONFIG.hunger.criticalAt) {
+    state.criticalHungerMs = 0;
+  }
+  if (
+    state.hunger > STATUS_CONFIG.hunger.criticalAt
+    && state.happiness > STATUS_CONFIG.happiness.criticalAt
+  ) {
+    state.neglectedNeedsMs = 0;
+  }
+
+  if (!save()) {
+    state.hunger = previousHunger;
+    state.happiness = previousHappiness;
+    state.inventory[item.id] = previousQuantity;
+    render();
+    foodInventoryMessage.textContent = `Could not save feeding ${petName}. Please try again.`;
+    return;
+  }
+
+  render();
+  foodInventoryMessage.textContent = `${petName} enjoyed the ${item.name}!`;
+}
+
 function save() {
   if (!saveKey) return false;
   try {
@@ -226,6 +397,9 @@ function load(profile) {
       ? {
           ...DEFAULT_STATE,
           ...saved,
+          inventory: saved.inventory && typeof saved.inventory === 'object'
+            ? saved.inventory
+            : {},
           lastUpdate: Number.isFinite(saved.lastUpdate) ? saved.lastUpdate : Date.now(),
         }
       : { ...DEFAULT_STATE };
@@ -238,6 +412,10 @@ function load(profile) {
     state[name] = Number.isFinite(state[name]) ? clamp(state[name]) : DEFAULT_STATE[name];
   }
   state.coins = Number.isFinite(state.coins) ? Math.max(0, Math.floor(state.coins)) : 0;
+  state.inventory = Object.fromEntries(FOOD_ITEMS.map(({ id }) => [
+    id,
+    Number.isFinite(state.inventory[id]) ? Math.max(0, Math.floor(state.inventory[id])) : 0,
+  ]));
   state.lastGiftDate = typeof state.lastGiftDate === 'string' ? state.lastGiftDate : '';
   state.appearance = Number.isFinite(state.appearance) ? clamp(state.appearance) : 0;
   state.health = Number.isFinite(state.health) ? clamp(state.health) : DEFAULT_STATE.health;
@@ -302,6 +480,24 @@ function claimDailyGift() {
 }
 
 dailyGiftButton.addEventListener('click', claimDailyGift);
+groceryItems.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-buy-food]');
+  if (button) buyFood(button.dataset.buyFood);
+});
+foodInventory.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-feed-food]');
+  if (button) requestFeed(button.dataset.feedFood);
+});
+feedConfirmYes.addEventListener('click', () => {
+  const foodId = pendingFoodId;
+  pendingFoodId = null;
+  feedConfirmDialog.close();
+  if (foodId) feedFood(foodId);
+});
+feedConfirmNo.addEventListener('click', () => {
+  pendingFoodId = null;
+  feedConfirmDialog.close();
+});
 dailyGiftImage.addEventListener('error', () => {
   dailyGiftImage.hidden = true;
 });

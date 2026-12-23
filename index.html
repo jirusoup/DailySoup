@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>DailySoup</title>
-  <link rel="stylesheet" href="style.css?v=21" />
+  <link rel="stylesheet" href="style.css?v=22" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -55,6 +55,12 @@
       <button class="daily-gift-fab" id="daily-gift-btn" type="button" aria-label="Claim your daily gift">
         <span class="daily-gift-fallback" aria-hidden="true">🎁</span>
         <img src="assets/ui/gift.png" alt="" />
+      </button>
+      <button class="pet-action-fab feed-fab" type="button" aria-label="Open food inventory" title="Feed your pet" data-open-screen="foods">
+        <span aria-hidden="true">🍎</span>
+      </button>
+      <button class="pet-action-fab toys-fab" type="button" aria-label="Toys (coming soon)" title="Toys (coming soon)" data-open-screen="toys">
+        <span aria-hidden="true">🧸</span>
       </button>
       <button class="notification-fab" type="button" aria-label="Notifications" title="Notifications" data-open-screen="notifications">
         <img src="assets/ui/notification.png" alt="" />
@@ -174,16 +180,46 @@
         </button>
       </div>
     </section>
-    <section class="screen destination-screen hidden" id="grocery-screen" aria-labelledby="grocery-title" aria-hidden="true">
+    <section class="screen destination-screen food-destination-screen hidden" id="grocery-screen" aria-labelledby="grocery-title" aria-hidden="true">
       <button class="screen-close" type="button" aria-label="Close screen and return to bedroom" data-back="home">
         <img src="assets/ui/close.png" alt="" />
       </button>
       <div class="destination-content">
         <h2 id="grocery-title">Grocery</h2>
-        <p>Grocery shop coming soon!</p>
+        <p>Your coins: <span id="grocery-coin-count">0</span></p>
+        <p class="food-message" id="grocery-message" role="status" aria-live="polite"></p>
+        <div class="food-grid" id="grocery-items" aria-label="Food for sale"></div>
         <button class="back-btn" type="button" data-back="shop">
           <img class="back-icon" src="assets/ui/back.png" alt="" />
           <span>Back to shop</span>
+        </button>
+      </div>
+    </section>
+    <section class="screen destination-screen food-destination-screen hidden" id="foods-screen" aria-labelledby="foods-title" aria-hidden="true">
+      <button class="screen-close" type="button" aria-label="Close screen and return to bedroom" data-back="home">
+        <img src="assets/ui/close.png" alt="" />
+      </button>
+      <div class="destination-content">
+        <h2 id="foods-title">Your Food</h2>
+        <p>Choose food to feed your pet.</p>
+        <p class="food-message" id="food-inventory-message" role="status" aria-live="polite"></p>
+        <div class="food-grid" id="food-inventory" aria-label="Purchased food"></div>
+        <button class="back-btn" type="button" data-back="home">
+          <img class="back-icon" src="assets/ui/back.png" alt="" />
+          <span>Back to bedroom</span>
+        </button>
+      </div>
+    </section>
+    <section class="screen destination-screen hidden" id="toys-screen" aria-labelledby="toys-title" aria-hidden="true">
+      <button class="screen-close" type="button" aria-label="Close screen and return to bedroom" data-back="home">
+        <img src="assets/ui/close.png" alt="" />
+      </button>
+      <div class="destination-content">
+        <h2 id="toys-title">Toys</h2>
+        <p>Toys are coming soon!</p>
+        <button class="back-btn" type="button" data-back="home">
+          <img class="back-icon" src="assets/ui/back.png" alt="" />
+          <span>Back to bedroom</span>
         </button>
       </div>
     </section>
@@ -213,6 +249,13 @@
         </button>
       </div>
     </section>
+    <dialog class="feed-confirm-dialog" id="feed-confirm-dialog" aria-labelledby="feed-confirm-title">
+      <h2 id="feed-confirm-title"></h2>
+      <div class="feed-confirm-actions">
+        <button class="back-btn" id="feed-confirm-yes" type="button">Yes</button>
+        <button class="back-btn" id="feed-confirm-no" type="button">No</button>
+      </div>
+    </dialog>
     <section class="screen profile-screen" id="profile-screen" aria-labelledby="profile-title">
       <form class="profile-content" id="profile-form">
         <p class="profile-eyebrow">WELCOME TO DAILY SOUP</p>
@@ -249,7 +292,7 @@
     </section>
   </div>
   <script src="profile.js" defer></script>
-  <script src="game.js?v=3" defer></script>
+  <script src="game.js?v=4" defer></script>
   <script src="navigation.js?v=2" defer></script>
 </body>
 </html>

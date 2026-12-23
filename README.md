@@ -41,7 +41,7 @@ After the files are on GitHub:
 
 ## Current Features (Phase 1)
 
-- Care for your Soupling (Feed, Play, Bath)
+- Feed your Soupling from the purchased food inventory
 - Hunger, Happiness, and Energy status bars
 - Hunger reaches 0 after 12 hours; Happiness reaches 0 after 18 hours
 - Hidden Health declines after Hunger stays at or below 10 for 6 hours
@@ -52,13 +52,16 @@ After the files are on GitHub:
 - Decay and care balance settings are configurable in `STATUS_CONFIG` in `game.js`
 - Daily gift awards 5, 10, or 15 coins once per local calendar day
 - Coin balance and daily gift claims save with the player profile
+- Grocery shop sells Apple, Banana, Fried Egg, and Milk for 2 coins; Candy, Dango, and Popsicle for 5 coins; and Meat for 10 coins
+- Purchased food stays in the player's saved inventory until fed; feeding adds the item's Hunger points and 10 Happiness
+- Food images are stored in `assets/assets/shop/food` using the item filenames shown in the shop (for example, `apple.png`)
 - Progress saves in the browser
 - Mobile-friendly layout
 
 ## Coming Soon
 
 - Daily Planner (habits + tasks → coins)
-- Shop (food, clothes, furniture)
+- Clothes shopping and additional shop categories
 - Mini-games
 - Multiple Souplings + egg hatching
 
