@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>DailySoup</title>
-  <link rel="stylesheet" href="style.css?v=14" />
+  <link rel="stylesheet" href="style.css?v=15" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -59,45 +59,27 @@
         <span class="stat-value" id="val-health">100</span>
       </div>
     </section>
-    <section class="care-actions" aria-label="Pet care">
-      <button class="care-btn" type="button" data-action="feed">
-        <span class="care-emoji" aria-hidden="true">🍲</span>
-        <span class="care-label">Feed</span>
-      </button>
-      <button class="care-btn" type="button" data-action="play">
-        <span class="care-emoji" aria-hidden="true">🧸</span>
-        <span class="care-label">Play</span>
-      </button>
-      <button class="care-btn" type="button" data-action="bath">
-        <span class="care-emoji" aria-hidden="true">🛁</span>
-        <span class="care-label">Bath</span>
-      </button>
-    </section>
-    <nav class="bottom-nav" id="bottom-nav" aria-label="Game navigation" hidden>
+    <nav class="bottom-nav" id="bottom-nav" aria-label="Game navigation">
       <button class="nav-btn" type="button" data-open-screen="calendar">
         <span class="nav-icon">
-          <span class="nav-icon-fallback" aria-hidden="true">🗓</span>
           <img src="assets/ui/calendar.png" alt="" />
         </span>
         <span>Calendar</span>
       </button>
       <button class="nav-btn" type="button" data-open-screen="closet">
         <span class="nav-icon">
-          <span class="nav-icon-fallback" aria-hidden="true">👕</span>
           <img src="assets/ui/closet.png" alt="" />
         </span>
         <span>Closet</span>
       </button>
       <button class="nav-btn" type="button" data-open-screen="games">
         <span class="nav-icon">
-          <span class="nav-icon-fallback" aria-hidden="true">🎮</span>
           <img src="assets/ui/games.png" alt="" />
         </span>
         <span>Games</span>
       </button>
       <button class="nav-btn" type="button" data-open-screen="shop">
         <span class="nav-icon">
-          <span class="nav-icon-fallback" aria-hidden="true">🛍</span>
           <img src="assets/ui/shop.png" alt="" />
         </span>
         <span>Shop</span>
@@ -152,14 +134,12 @@
         <div class="shop-categories">
           <button class="destination-btn" type="button" data-open-screen="clothes">
             <span class="destination-icon">
-              <span class="nav-icon-fallback" aria-hidden="true">👗</span>
               <img src="assets/ui/clothes.png" alt="" />
             </span>
             <span>Clothes</span>
           </button>
           <button class="destination-btn" type="button" data-open-screen="grocery">
             <span class="destination-icon">
-              <span class="nav-icon-fallback" aria-hidden="true">🛒</span>
               <img src="assets/ui/grocery.png" alt="" />
             </span>
             <span>Grocery</span>
@@ -234,6 +214,6 @@
   </div>
   <script src="profile.js" defer></script>
   <script src="game.js" defer></script>
-  <script src="navigation.js" defer></script>
+  <script src="navigation.js?v=2" defer></script>
 </body>
 </html>

@@ -1,5 +1,4 @@
 const bottomNav = document.querySelector('#bottom-nav');
-const profileScreen = document.querySelector('#profile-screen');
 const destinationScreens = new Map(
   [...document.querySelectorAll('.destination-screen')].map((screen) => [
     screen.id.replace('-screen', ''),
@@ -38,21 +37,3 @@ document.querySelectorAll('.nav-icon img, .destination-icon img').forEach((image
     image.hidden = true;
   }
 });
-
-document.addEventListener('dailysoup:profile-ready', () => {
-  bottomNav.hidden = false;
-});
-
-try {
-  const profile = JSON.parse(localStorage.getItem('dailysoup_profile_v1') || 'null');
-  if (
-    profile &&
-    typeof profile.playerName === 'string' &&
-    typeof profile.petName === 'string' &&
-    profileScreen.classList.contains('hidden')
-  ) {
-    bottomNav.hidden = false;
-  }
-} catch (error) {
-  console.warn('Failed to check profile before showing game navigation', error);
-}
