@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>DailySoup</title>
-  <link rel="stylesheet" href="style.css?v=9" />
+  <link rel="stylesheet" href="style.css?v=10" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -66,3 +66,41 @@
           <span class="stat-value" id="val-cleanliness">100</span>
       </div>
     </section>
+    <section class="screen profile-screen" id="profile-screen" aria-labelledby="profile-title">
+      <form class="profile-content" id="profile-form">
+        <p class="profile-eyebrow">WELCOME TO DAILY SOUP</p>
+        <h2 id="profile-title">Create your profile</h2>
+        <p class="profile-intro">Make this little world yours. You can name yourself and your Soupling.</p>
+
+        <label class="profile-label" for="player-name">Your name</label>
+        <input
+          class="profile-input"
+          id="player-name"
+          name="playerName"
+          type="text"
+          maxlength="24"
+          autocomplete="nickname"
+          placeholder="Your name"
+          required
+        />
+
+        <label class="profile-label" for="soupling-name">Soupling's name</label>
+        <input
+          class="profile-input"
+          id="soupling-name"
+          name="petName"
+          type="text"
+          maxlength="24"
+          placeholder="Soupling"
+          value="Soupling"
+          required
+        />
+
+        <p class="profile-error" id="profile-error" role="alert" hidden></p>
+        <button class="back-btn profile-submit" type="submit">Start playing</button>
+      </form>
+    </section>
+  </div>
+  <script src="profile.js" defer></script>
+</body>
+</html>
