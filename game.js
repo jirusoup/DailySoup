@@ -262,22 +262,23 @@ function createFoodCard(item, mode) {
   const name = document.createElement('span');
   name.className = 'food-name';
   name.textContent = item.name;
-  const details = document.createElement('span');
-  details.className = 'food-details';
-  details.textContent = `Hunger +${item.hunger} · Happiness +10`;
-  card.append(picture, name, details);
+  card.append(picture, name);
 
   if (isShop) {
-    const owned = document.createElement('span');
-    owned.className = 'food-details';
-    owned.textContent = `Owned: ${state.inventory[item.id] || 0}`;
     const buyButton = document.createElement('button');
     buyButton.className = 'food-buy';
     buyButton.type = 'button';
     buyButton.dataset.buyFood = item.id;
-    buyButton.textContent = `Buy · ${item.price} coins`;
+    buyButton.setAttribute('aria-label', `Buy ${item.name} for ${item.price} coins`);
     buyButton.disabled = state.coins < item.price;
-    card.append(owned, buyButton);
+    const coinImage = document.createElement('img');
+    coinImage.src = 'assets/ui/coin.png';
+    coinImage.alt = '';
+    coinImage.setAttribute('aria-hidden', 'true');
+    const price = document.createElement('span');
+    price.textContent = String(item.price);
+    buyButton.append(coinImage, price);
+    card.append(buyButton);
   }
 
   return card;
