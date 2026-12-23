@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>DailySoup</title>
-  <link rel="stylesheet" href="style.css?v=17" />
+  <link rel="stylesheet" href="style.css?v=18" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -52,6 +52,9 @@
 
     <!-- Main Pet Area -->
     <main class="pet-area">
+      <button class="notification-fab" type="button" aria-label="Notifications" title="Notifications" data-open-screen="notifications">
+        <img src="assets/ui/notification.png" alt="" />
+      </button>
       <div class="room">
         <div class="pet-container">
           <img id="pet-sprite" src="assets/pet/idle.gif" alt="Soupling" />
@@ -176,6 +179,19 @@
         <button class="back-btn" type="button" data-back="shop">
           <img class="back-icon" src="assets/ui/back.png" alt="" />
           <span>Back to shop</span>
+        </button>
+      </div>
+    </section>
+    <section class="screen destination-screen hidden" id="notifications-screen" aria-labelledby="notifications-title" aria-hidden="true">
+      <button class="screen-close" type="button" aria-label="Close screen and return to bedroom" data-back="home">
+        <img src="assets/ui/close.png" alt="" />
+      </button>
+      <div class="destination-content">
+        <h2 id="notifications-title">Notifications</h2>
+        <p>Friend requests and messages about game updates will appear here.</p>
+        <button class="back-btn" type="button" data-back="home">
+          <img class="back-icon" src="assets/ui/back.png" alt="" />
+          <span>Back to bedroom</span>
         </button>
       </div>
     </section>
