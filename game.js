@@ -8,8 +8,14 @@ const STATUS_CONFIG = {
   },
   happiness: {
     pointsPerHour: 100 / 18,
+    criticalAt: 10,
   },
   health: {
+    neglectDelayHours: 6,
+    pointsPerHourAfterNeglect: 100 / 24,
+  },
+  energy: {
+    criticalAt: 10,
     neglectDelayHours: 6,
     pointsPerHourAfterNeglect: 100 / 24,
   },
@@ -38,9 +44,11 @@ const SAVE_INTERVAL_MS = 15 * 1000;
 const DEFAULT_STATE = {
   hunger: 100,
   happiness: 100,
+  energy: 100,
   health: 100,
   appearance: 0,
   criticalHungerMs: 0,
+  neglectedNeedsMs: 0,
   lastUpdate: Date.now(),
 };
 
@@ -52,7 +60,7 @@ const petSprite = $('#pet-sprite');
 const statElements = {
   hunger: { bar: $('#bar-hunger'), value: $('#val-hunger') },
   happiness: { bar: $('#bar-happiness'), value: $('#val-happiness') },
-  health: { bar: $('#bar-health'), value: $('#val-health') },
+  energy: { bar: $('#bar-energy'), value: $('#val-energy') },
 };
 
 let state = { ...DEFAULT_STATE };
@@ -77,6 +85,10 @@ function updateForElapsedTime(now = Date.now()) {
   const hungerAfter = clamp(
     hungerBefore - STATUS_CONFIG.hunger.pointsPerHour * elapsedMs / HOUR_MS,
   );
+  const happinessBefore = state.happiness;
+  const happinessAfter = clamp(
+    happinessBefore - STATUS_CONFIG.happiness.pointsPerHour * elapsedMs / HOUR_MS,
+  );
   const hoursElapsed = elapsedMs / HOUR_MS;
   const timeUntilCriticalMs = hungerBefore <= STATUS_CONFIG.hunger.criticalAt
     ? 0
@@ -94,14 +106,39 @@ function updateForElapsedTime(now = Date.now()) {
     0,
     neglectBefore - STATUS_CONFIG.health.neglectDelayHours * HOUR_MS,
   );
+  const timeUntilHappinessCriticalMs = happinessBefore <= STATUS_CONFIG.happiness.criticalAt
+    ? 0
+    : (happinessBefore - STATUS_CONFIG.happiness.criticalAt)
+      / STATUS_CONFIG.happiness.pointsPerHour * HOUR_MS;
+  const timeUntilAnyNeedCriticalMs = Math.min(
+    timeUntilCriticalMs,
+    timeUntilHappinessCriticalMs,
+  );
+  const neglectedNeedsBefore = state.neglectedNeedsMs;
+  const needsNeglectedAfter = (
+    hungerAfter <= STATUS_CONFIG.hunger.criticalAt
+    || happinessAfter <= STATUS_CONFIG.happiness.criticalAt
+  );
+  const neglectedNeedsAfter = needsNeglectedAfter
+    ? neglectedNeedsBefore + Math.max(0, elapsedMs - timeUntilAnyNeedCriticalMs)
+    : 0;
+  const energyDecayMs = Math.max(
+    0,
+    neglectedNeedsAfter - STATUS_CONFIG.energy.neglectDelayHours * HOUR_MS,
+  ) - Math.max(
+    0,
+    neglectedNeedsBefore - STATUS_CONFIG.energy.neglectDelayHours * HOUR_MS,
+  );
 
   state.hunger = hungerAfter;
-  state.happiness = clamp(
-    state.happiness - STATUS_CONFIG.happiness.pointsPerHour * hoursElapsed,
-  );
+  state.happiness = happinessAfter;
   state.health = clamp(
     state.health
       - STATUS_CONFIG.health.pointsPerHourAfterNeglect * healthDecayMs / HOUR_MS,
+  );
+  state.energy = clamp(
+    state.energy
+      - STATUS_CONFIG.energy.pointsPerHourAfterNeglect * energyDecayMs / HOUR_MS,
   );
   state.appearance = clamp(
     state.appearance + STATUS_CONFIG.appearance.dirtPerHour * hoursElapsed,
@@ -109,6 +146,7 @@ function updateForElapsedTime(now = Date.now()) {
   state.criticalHungerMs = hungerAfter <= STATUS_CONFIG.hunger.criticalAt
     ? neglectAfter
     : 0;
+  state.neglectedNeedsMs = needsNeglectedAfter ? neglectedNeedsAfter : 0;
   state.lastUpdate = Math.max(now, state.lastUpdate);
 }
 
@@ -124,7 +162,7 @@ function render() {
   petContainer.classList.toggle('is-dirty', isDirty);
   room.classList.toggle('is-dirty', isDirty);
 
-  const lowestStatus = Math.min(state.hunger, state.happiness, state.health);
+  const lowestStatus = Math.min(state.hunger, state.happiness, state.energy);
   const mood = lowestStatus < STATUS_CONFIG.mood.angryBelow
     ? 'angry'
     : lowestStatus < STATUS_CONFIG.mood.sadBelow
@@ -137,8 +175,8 @@ function render() {
 
   if (state.hunger <= STATUS_CONFIG.hunger.criticalAt) {
     petStatusText.textContent = `${petName} is very hungry. Please feed them soon.`;
-  } else if (state.health <= 25) {
-    petStatusText.textContent = `${petName} needs care to feel better.`;
+  } else if (state.energy <= 25) {
+    petStatusText.textContent = `${petName} needs care to regain energy.`;
   } else if (isDirty) {
     petStatusText.textContent = `${petName} could use a bath.`;
   } else if (state.happiness <= 25) {
@@ -181,8 +219,12 @@ function load(profile) {
     state[name] = Number.isFinite(state[name]) ? clamp(state[name]) : DEFAULT_STATE[name];
   }
   state.appearance = Number.isFinite(state.appearance) ? clamp(state.appearance) : 0;
+  state.health = Number.isFinite(state.health) ? clamp(state.health) : DEFAULT_STATE.health;
   state.criticalHungerMs = Number.isFinite(state.criticalHungerMs)
     ? Math.max(0, state.criticalHungerMs)
+    : 0;
+  state.neglectedNeedsMs = Number.isFinite(state.neglectedNeedsMs)
+    ? Math.max(0, state.neglectedNeedsMs)
     : 0;
 
   updateForElapsedTime();
@@ -201,6 +243,12 @@ function care(actionName) {
 
   if (state.hunger > STATUS_CONFIG.hunger.criticalAt) {
     state.criticalHungerMs = 0;
+  }
+  if (
+    state.hunger > STATUS_CONFIG.hunger.criticalAt
+    && state.happiness > STATUS_CONFIG.happiness.criticalAt
+  ) {
+    state.neglectedNeedsMs = 0;
   }
   if (actionName === 'bath') {
     state.appearance = 0;

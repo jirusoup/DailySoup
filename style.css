@@ -10,6 +10,7 @@
   --text-dim: #a0a0b0;
   --hunger: #ff6b6b;
   --happiness: #ffe66d;
+  --energy: #4ecdc4;
   --bar-bg: #0f0f1a;
   --pixel-border: 3px solid #000;
 }
@@ -242,7 +243,7 @@ html, body {
 
 .stat-bar-fill.hunger { background: var(--hunger); }
 .stat-bar-fill.happiness { background: var(--happiness); }
-.stat-bar-fill.health { background: #ff80c8; }
+.stat-bar-fill.energy { background: var(--energy); }
 
 .stat-value {
   font-size: 10px;
