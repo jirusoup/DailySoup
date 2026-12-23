@@ -290,7 +290,7 @@ html, body {
   flex-shrink: 0;
   position: relative;
   border-top: var(--pixel-border);
-  padding: 10px 0 max(env(safe-area-inset-bottom, 0px), 10px);
+  padding: 4px 0 max(env(safe-area-inset-bottom, 0px), 4px);
 }
 
 .bottom-nav-background {
@@ -313,15 +313,15 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
   background: none;
   border: none;
   color: var(--text-dim);
   font-family: inherit;
   font-size: 8px;
   line-height: 1.5;
-  min-height: 96px;
-  padding: 6px 2px;
+  min-height: 80px;
+  padding: 2px;
   cursor: pointer;
   transition: color 0.15s;
 }
@@ -389,14 +389,15 @@ html, body {
   }
 
   .bottom-nav {
-    padding-top: 6px;
-    padding-bottom: max(env(safe-area-inset-bottom, 0px), 6px);
+    padding-top: 3px;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), 3px);
   }
 
   .nav-btn {
-    min-height: 76px;
+    min-height: 68px;
     gap: 4px;
     font-size: 7px;
+    padding: 2px;
   }
 
   .nav-icon {

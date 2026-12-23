@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>DailySoup</title>
-  <link rel="stylesheet" href="style.css?v=18" />
+  <link rel="stylesheet" href="style.css?v=19" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -19,7 +19,7 @@
         <span id="coin-count">0</span>
       </div>
       <h1 class="game-title">DailySoup</h1>
-      <button class="icon-btn" id="settings-btn" title="Settings">
+      <button class="icon-btn" id="settings-btn" type="button" aria-label="Settings" title="Settings" data-open-screen="settings">
         <img src="assets/ui/settings.png" alt="" class="settings-icon" aria-hidden="true" />
       </button>
     </header>
@@ -189,6 +189,19 @@
       <div class="destination-content">
         <h2 id="notifications-title">Notifications</h2>
         <p>Friend requests and messages about game updates will appear here.</p>
+        <button class="back-btn" type="button" data-back="home">
+          <img class="back-icon" src="assets/ui/back.png" alt="" />
+          <span>Back to bedroom</span>
+        </button>
+      </div>
+    </section>
+    <section class="screen destination-screen hidden" id="settings-screen" aria-labelledby="settings-title" aria-hidden="true">
+      <button class="screen-close" type="button" aria-label="Close screen and return to bedroom" data-back="home">
+        <img src="assets/ui/close.png" alt="" />
+      </button>
+      <div class="destination-content">
+        <h2 id="settings-title">Settings</h2>
+        <p>Sound controls and account reset options will be added here.</p>
         <button class="back-btn" type="button" data-back="home">
           <img class="back-icon" src="assets/ui/back.png" alt="" />
           <span>Back to bedroom</span>
