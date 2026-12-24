@@ -41,6 +41,7 @@ After the files are on GitHub:
 
 ## Current Features (Phase 1)
 
+- New Souplings start as eggs and hatch after two hours, even while the game is closed
 - Feed your Soupling from the purchased food inventory
 - Hunger, Happiness, and Energy status bars
 - Hunger reaches 0 after 12 hours; Happiness reaches 0 after 18 hours
@@ -48,7 +49,9 @@ After the files are on GitHub:
 - Energy declines after either Hunger or Happiness stays at or below 10 for 6 hours
 - Pet sprite changes to sad below 50 and angry below 35 in any status
 - Status decay continues while the game is closed and is calculated from elapsed time
-- Pet appearance gets dirty over time and is reset by bathing
+- Hidden cleanliness decreases over time; poop appears below 50, and the clean button restores it to 100
+- The food bowl appears empty when Hunger is below 50
+- Add real-life tasks and earn 5 coins once for each completed task
 - Decay and care balance settings are configurable in `STATUS_CONFIG` in `game.js`
 - Daily gift awards 5, 10, or 15 coins once per local calendar day
 - Coin balance and daily gift claims save with the player profile
@@ -60,10 +63,10 @@ After the files are on GitHub:
 
 ## Coming Soon
 
-- Daily Planner (habits + tasks → coins)
+- Daily Planner habits
 - Clothes shopping and additional shop categories
 - Mini-games
-- Multiple Souplings + egg hatching
+- Multiple Souplings
 
 ## Credits
 

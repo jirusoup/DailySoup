@@ -172,7 +172,7 @@ html, body {
 .daily-gift-fab {
   position: absolute;
   top: 12px;
-  left: 12px;
+  left: 156px;
   z-index: 5;
   display: flex;
   align-items: center;
@@ -235,8 +235,16 @@ html, body {
   touch-action: manipulation;
 }
 
-.feed-fab { left: 60px; }
-.toys-fab { left: 108px; }
+.feed-fab { left: 12px; }
+.toys-fab { left: 60px; }
+.clean-fab { left: 108px; }
+
+.pet-action-fab img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
 
 .room {
   position: absolute;
@@ -248,6 +256,27 @@ html, body {
   background:
     radial-gradient(ellipse at 12% 72%, #68402a33 0 3px, transparent 4px),
     radial-gradient(ellipse at 87% 35%, #68402a33 0 4px, transparent 5px);
+}
+
+.food-bowl,
+.poop {
+  position: absolute;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.food-bowl {
+  left: 5%;
+  bottom: 8%;
+  width: 72px;
+  height: 72px;
+}
+
+.poop {
+  right: 12%;
+  bottom: 12%;
+  width: 52px;
+  height: 52px;
 }
 
 .pet-container {
@@ -483,6 +512,82 @@ html, body {
   background:
     radial-gradient(ellipse at 50% 20%, #2d1b4e 0%, transparent 58%),
     var(--bg);
+}
+
+.screen.tasks-screen {
+  background: #c6ffba url("assets/ui/tasks.png") center / 100% 100% no-repeat;
+}
+
+.tasks-content {
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  color: #17213e;
+}
+
+.destination-content.tasks-content p {
+  color: #17213e;
+}
+
+.destination-content.tasks-content h2 {
+  color: #6873e2;
+}
+
+.task-form {
+  text-align: left;
+  font-size: 8px;
+}
+
+.task-entry {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.task-entry input {
+  min-width: 0;
+  flex: 1;
+  padding: 10px;
+  border: 2px solid #17213e;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.task-entry button {
+  padding: 10px;
+}
+
+.tasks-content .task-message {
+  min-height: 1.8em;
+  margin: 10px 0;
+}
+
+.task-list {
+  min-height: 0;
+  overflow-y: auto;
+  list-style: none;
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.task-list label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 4px;
+  font-size: 9px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.task-list input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+
+.task-list input:checked + span {
+  text-decoration: line-through;
 }
 
 .food-destination-screen {

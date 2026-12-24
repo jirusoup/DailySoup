@@ -41,6 +41,7 @@ profileForm.addEventListener('submit', (event) => {
   const profile = {
     playerName: playerNameInput.value.trim(),
     petName: petNameInput.value.trim(),
+    eggHatchesAt: Date.now() + 2 * 60 * 60 * 1000,
   };
 
   if (!profile.playerName || !profile.petName) {

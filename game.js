@@ -51,9 +51,11 @@ const STATUS_CONFIG = {
 
 const HOUR_MS = 60 * 60 * 1000;
 const SAVE_INTERVAL_MS = 15 * 1000;
+const TASK_REWARD = 5;
 const DEFAULT_STATE = {
   coins: 0,
   inventory: {},
+  tasks: [],
   hunger: 100,
   happiness: 100,
   energy: 100,
@@ -62,6 +64,7 @@ const DEFAULT_STATE = {
   criticalHungerMs: 0,
   neglectedNeedsMs: 0,
   lastGiftDate: '',
+  eggHatchesAt: null,
   lastUpdate: Date.now(),
 };
 
@@ -70,6 +73,8 @@ const petContainer = $('.pet-container');
 const room = $('.room');
 const petStatusText = $('#pet-status-text');
 const gamePetSprite = $('#pet-sprite');
+const foodBowl = $('#food-bowl');
+const poop = $('#poop');
 const coinCount = $('#coin-count');
 const dailyGiftButton = $('#daily-gift-btn');
 const dailyGiftImage = dailyGiftButton.querySelector('img');
@@ -84,6 +89,10 @@ const feedConfirmDialog = $('#feed-confirm-dialog');
 const feedConfirmTitle = $('#feed-confirm-title');
 const feedConfirmYes = $('#feed-confirm-yes');
 const feedConfirmNo = $('#feed-confirm-no');
+const taskForm = $('#task-form');
+const taskInput = $('#task-input');
+const taskList = $('#task-list');
+const taskMessage = $('#task-message');
 const statElements = {
   hunger: { bar: $('#bar-hunger'), value: $('#val-hunger') },
   happiness: { bar: $('#bar-happiness'), value: $('#val-happiness') },
@@ -202,19 +211,31 @@ function render() {
   const isDirty = state.appearance >= STATUS_CONFIG.appearance.dirtyAt;
   petContainer.classList.toggle('is-dirty', isDirty);
   room.classList.toggle('is-dirty', isDirty);
-
-  const lowestStatus = Math.min(state.hunger, state.happiness, state.energy);
-  const mood = lowestStatus < STATUS_CONFIG.mood.angryBelow
-    ? 'angry'
-    : lowestStatus < STATUS_CONFIG.mood.sadBelow
-      ? 'sad'
-      : 'idle';
-  if (gamePetSprite.dataset.mood !== mood) {
-    gamePetSprite.dataset.mood = mood;
-    gamePetSprite.src = STATUS_CONFIG.mood.sprites[mood];
+  poop.hidden = state.appearance <= STATUS_CONFIG.appearance.dirtyAt;
+  const bowlImage = state.hunger < 50 ? 'foodbowlempty.png' : 'foodbowlfull.png';
+  if (foodBowl.dataset.image !== bowlImage) {
+    foodBowl.dataset.image = bowlImage;
+    foodBowl.src = `assets/ui/${bowlImage}`;
   }
 
-  if (state.hunger <= STATUS_CONFIG.hunger.criticalAt) {
+  const isEgg = Number.isFinite(state.eggHatchesAt) && Date.now() < state.eggHatchesAt;
+  if (!isEgg) state.eggHatchesAt = null;
+  const lowestStatus = Math.min(state.hunger, state.happiness, state.energy);
+  const mood = isEgg
+    ? 'egg'
+    : lowestStatus < STATUS_CONFIG.mood.angryBelow
+      ? 'angry'
+      : lowestStatus < STATUS_CONFIG.mood.sadBelow
+        ? 'sad'
+        : 'idle';
+  if (gamePetSprite.dataset.mood !== mood) {
+    gamePetSprite.dataset.mood = mood;
+    gamePetSprite.src = isEgg ? 'assets/ui/egg1.gif' : STATUS_CONFIG.mood.sprites[mood];
+  }
+
+  if (isEgg) {
+    petStatusText.textContent = 'Check on your Soupling soon!';
+  } else if (state.hunger <= STATUS_CONFIG.hunger.criticalAt) {
     petStatusText.textContent = `${petName} is very hungry. Please feed them soon.`;
   } else if (state.energy <= 25) {
     petStatusText.textContent = `${petName} needs care to regain energy.`;
@@ -306,6 +327,61 @@ function renderFoodInventory() {
     card.append(quantity);
     return card;
   }));
+}
+
+function renderTasks() {
+  taskList.replaceChildren(...state.tasks.map((task, index) => {
+    const row = document.createElement('li');
+    const label = document.createElement('label');
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = task.completed;
+    checkbox.disabled = task.completed;
+    checkbox.dataset.taskIndex = String(index);
+    const text = document.createElement('span');
+    text.textContent = task.text;
+    label.append(checkbox, text);
+    row.append(label);
+    return row;
+  }));
+}
+
+function addTask(text) {
+  if (!saveKey) {
+    taskMessage.textContent = 'Create a profile before adding tasks.';
+    return false;
+  }
+  const name = text.trim();
+  if (!name) {
+    taskMessage.textContent = 'Enter a task first.';
+    return false;
+  }
+  state.tasks = [...state.tasks, { text: name, completed: false }];
+  if (!save()) {
+    state.tasks = state.tasks.slice(0, -1);
+    taskMessage.textContent = 'Could not save your task. Please try again.';
+    return false;
+  }
+  renderTasks();
+  taskMessage.textContent = 'Task added.';
+  return true;
+}
+
+function completeTask(index) {
+  const task = state.tasks[index];
+  if (!saveKey || !task || task.completed) return;
+  task.completed = true;
+  state.coins += TASK_REWARD;
+  if (!save()) {
+    task.completed = false;
+    state.coins -= TASK_REWARD;
+    renderTasks();
+    taskMessage.textContent = 'Could not save your completed task. Please try again.';
+    return;
+  }
+  renderTasks();
+  render();
+  taskMessage.textContent = `Task completed! You earned ${TASK_REWARD} coins.`;
 }
 
 function buyFood(foodId) {
@@ -416,7 +492,11 @@ function load(profile) {
             : {},
           lastUpdate: Number.isFinite(saved.lastUpdate) ? saved.lastUpdate : Date.now(),
         }
-      : { ...DEFAULT_STATE };
+      : {
+          ...DEFAULT_STATE,
+          eggHatchesAt: Number.isFinite(profile.eggHatchesAt) ? profile.eggHatchesAt : null,
+          lastUpdate: Date.now(),
+        };
   } catch (error) {
     console.warn('Failed to load pet status', error);
     state = { ...DEFAULT_STATE };
@@ -426,6 +506,10 @@ function load(profile) {
     state[name] = Number.isFinite(state[name]) ? clamp(state[name]) : DEFAULT_STATE[name];
   }
   state.coins = Number.isFinite(state.coins) ? Math.max(0, Math.floor(state.coins)) : 0;
+  state.tasks = Array.isArray(state.tasks)
+    ? state.tasks.filter((task) => task && typeof task.text === 'string'
+        && task.text.trim() && typeof task.completed === 'boolean')
+    : [];
   state.inventory = Object.fromEntries(FOOD_ITEMS.map(({ id }) => [
     id,
     Number.isFinite(state.inventory[id]) ? Math.max(0, Math.floor(state.inventory[id])) : 0,
@@ -441,6 +525,7 @@ function load(profile) {
     : 0;
 
   updateForElapsedTime();
+  renderTasks();
   render();
   save();
 }
@@ -494,6 +579,17 @@ function claimDailyGift() {
 }
 
 dailyGiftButton.addEventListener('click', claimDailyGift);
+taskForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (addTask(taskInput.value)) {
+    taskInput.value = '';
+    taskInput.focus();
+  }
+});
+taskList.addEventListener('change', (event) => {
+  const checkbox = event.target.closest('input[data-task-index]');
+  if (checkbox && checkbox.checked) completeTask(Number(checkbox.dataset.taskIndex));
+});
 groceryItems.addEventListener('click', (event) => {
   const button = event.target.closest('[data-buy-food]');
   if (button) requestFoodPurchase(button.dataset.buyFood);
