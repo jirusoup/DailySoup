@@ -413,12 +413,11 @@ html, body {
 .nav-btn {
   position: relative;
   z-index: 1;
-  transform: translateY(4px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 2px;
   background: none;
   border: none;
   color: var(--text-dim);
@@ -441,6 +440,11 @@ html, body {
   justify-content: center;
   flex-shrink: 0;
   font-size: 32px;
+}
+
+.nav-icon {
+  width: 44px;
+  height: 44px;
 }
 
 .nav-icon img,
@@ -495,16 +499,15 @@ html, body {
   }
 
   .nav-btn {
-    transform: translateY(2px);
     min-height: 68px;
-    gap: 4px;
+    gap: 2px;
     font-size: 7px;
     padding: 2px;
   }
 
   .nav-icon {
-    width: 44px;
-    height: 44px;
+    width: 38px;
+    height: 38px;
   }
 }
 
