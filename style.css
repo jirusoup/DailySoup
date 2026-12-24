@@ -170,7 +170,7 @@ html, body {
   align-items: center;
   justify-content: center;
   background:
-    url("assets/ui/bedroom1.png") center / 100% auto no-repeat,
+    url("assets/ui/bedroom1.png") center / contain no-repeat,
     linear-gradient(#ef839d 50%, #49c37b 50%);
   position: relative;
   min-height: 0;
