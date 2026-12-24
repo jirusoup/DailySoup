@@ -51,7 +51,8 @@ After the files are on GitHub:
 - Status decay continues while the game is closed and is calculated from elapsed time
 - Hidden cleanliness decreases over time; poop appears below 50, and the clean button restores it to 100
 - The food bowl appears empty when Hunger is below 50
-- Add real-life tasks and earn 5 coins once for each completed task
+- Add or delete real-life tasks and earn 5 coins for each completion
+- Set tasks to repeat daily or weekly on selected weekdays; repeating tasks can be completed once per scheduled local calendar day
 - Decay and care balance settings are configurable in `STATUS_CONFIG` in `game.js`
 - Daily gift awards 5, 10, or 15 coins once per local calendar day
 - Coin balance and daily gift claims save with the player profile

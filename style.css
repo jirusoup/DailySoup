@@ -595,13 +595,14 @@ html, body {
 }
 
 .screen.tasks-screen {
+  align-items: flex-start;
   background: #c6ffba url("assets/ui/tasks.png") center / 100% 100% no-repeat;
 }
 
 .tasks-content {
-  max-height: 100%;
   display: flex;
   flex-direction: column;
+  margin: auto;
   color: #17213e;
 }
 
@@ -637,20 +638,60 @@ html, body {
   padding: 10px;
 }
 
+.task-repeat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.task-repeat select {
+  min-width: 0;
+  padding: 6px;
+  border: 2px solid #17213e;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.task-weekdays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px;
+  border: 2px solid #17213e;
+}
+
+.task-weekdays[hidden] {
+  display: none;
+}
+
+.task-weekdays label {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
 .tasks-content .task-message {
   min-height: 1.8em;
   margin: 10px 0;
 }
 
 .task-list {
-  min-height: 0;
-  overflow-y: auto;
   list-style: none;
   margin-bottom: 20px;
   text-align: left;
 }
 
+.task-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .task-list label {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: flex-start;
   gap: 10px;
@@ -668,6 +709,28 @@ html, body {
 
 .task-list input:checked + span {
   text-decoration: line-through;
+}
+
+.task-schedule {
+  display: block;
+  font-size: 8px;
+}
+
+.task-delete {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  padding: 6px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.task-delete img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
 }
 
 .food-destination-screen {

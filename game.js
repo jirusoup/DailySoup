@@ -91,6 +91,8 @@ const feedConfirmYes = $('#feed-confirm-yes');
 const feedConfirmNo = $('#feed-confirm-no');
 const taskForm = $('#task-form');
 const taskInput = $('#task-input');
+const taskRepeat = $('#task-repeat');
+const taskWeekdays = $('#task-weekdays');
 const taskList = $('#task-list');
 const taskMessage = $('#task-message');
 const statElements = {
@@ -104,6 +106,8 @@ let saveKey = null;
 let lastSavedAt = 0;
 let petName = 'Soupling';
 let pendingFoodAction = null;
+let renderedTaskDate = '';
+const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 function clamp(value) {
   return Math.max(0, Math.min(100, value));
@@ -330,18 +334,41 @@ function renderFoodInventory() {
 }
 
 function renderTasks() {
+  const now = new Date();
+  const today = getLocalDateKey(now.getTime());
+  renderedTaskDate = today;
   taskList.replaceChildren(...state.tasks.map((task, index) => {
     const row = document.createElement('li');
     const label = document.createElement('label');
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
-    checkbox.checked = task.completed;
-    checkbox.disabled = task.completed;
+    const repeating = task.repeat === 'daily' || task.repeat === 'weekly';
+    const due = task.repeat !== 'weekly' || task.days.includes(now.getDay());
+    checkbox.checked = repeating ? task.completedOn === today : task.completed;
+    checkbox.disabled = checkbox.checked || !due;
     checkbox.dataset.taskIndex = String(index);
     const text = document.createElement('span');
     text.textContent = task.text;
+    if (repeating) {
+      const schedule = document.createElement('span');
+      schedule.className = 'task-schedule';
+      schedule.textContent = task.repeat === 'daily'
+        ? 'Daily'
+        : `Every ${task.days.map((day) => WEEKDAY_NAMES[day]).join(', ')}`;
+      text.append(schedule);
+    }
     label.append(checkbox, text);
-    row.append(label);
+    const deleteButton = document.createElement('button');
+    deleteButton.type = 'button';
+    deleteButton.className = 'task-delete';
+    deleteButton.dataset.deleteTask = String(index);
+    deleteButton.setAttribute('aria-label', `Delete ${task.text}`);
+    deleteButton.title = `Delete ${task.text}`;
+    const deleteImage = document.createElement('img');
+    deleteImage.src = 'assets/ui/close.png';
+    deleteImage.alt = '';
+    deleteButton.append(deleteImage);
+    row.append(label, deleteButton);
     return row;
   }));
 }
@@ -356,7 +383,19 @@ function addTask(text) {
     taskMessage.textContent = 'Enter a task first.';
     return false;
   }
-  state.tasks = [...state.tasks, { text: name, completed: false }];
+  const repeat = taskRepeat.value;
+  const days = [...taskWeekdays.querySelectorAll('input:checked')].map((input) => Number(input.value));
+  if (repeat === 'weekly' && days.length === 0) {
+    taskMessage.textContent = 'Choose at least one day for your weekly task.';
+    return false;
+  }
+  const task = { text: name, completed: false };
+  if (repeat === 'daily' || repeat === 'weekly') {
+    task.repeat = repeat;
+    task.completedOn = '';
+    if (repeat === 'weekly') task.days = days;
+  }
+  state.tasks = [...state.tasks, task];
   if (!save()) {
     state.tasks = state.tasks.slice(0, -1);
     taskMessage.textContent = 'Could not save your task. Please try again.';
@@ -369,11 +408,24 @@ function addTask(text) {
 
 function completeTask(index) {
   const task = state.tasks[index];
-  if (!saveKey || !task || task.completed) return;
-  task.completed = true;
+  if (!saveKey || !task) return;
+  const now = new Date();
+  const today = getLocalDateKey(now.getTime());
+  const repeating = task.repeat === 'daily' || task.repeat === 'weekly';
+  if (repeating
+    ? task.completedOn === today || (task.repeat === 'weekly' && !task.days.includes(now.getDay()))
+    : task.completed) {
+    renderTasks();
+    return;
+  }
+  const previousCompleted = task.completed;
+  const previousCompletedOn = task.completedOn;
+  if (repeating) task.completedOn = today;
+  else task.completed = true;
   state.coins += TASK_REWARD;
   if (!save()) {
-    task.completed = false;
+    task.completed = previousCompleted;
+    if (repeating) task.completedOn = previousCompletedOn;
     state.coins -= TASK_REWARD;
     renderTasks();
     taskMessage.textContent = 'Could not save your completed task. Please try again.';
@@ -382,6 +434,19 @@ function completeTask(index) {
   renderTasks();
   render();
   taskMessage.textContent = `Task completed! You earned ${TASK_REWARD} coins.`;
+}
+
+function deleteTask(index) {
+  if (!saveKey || !state.tasks[index]) return;
+  const previousTasks = state.tasks;
+  state.tasks = state.tasks.filter((_, taskIndex) => taskIndex !== index);
+  if (!save()) {
+    state.tasks = previousTasks;
+    taskMessage.textContent = 'Could not delete your task. Please try again.';
+    return;
+  }
+  renderTasks();
+  taskMessage.textContent = 'Task deleted.';
 }
 
 function buyFood(foodId) {
@@ -508,7 +573,10 @@ function load(profile) {
   state.coins = Number.isFinite(state.coins) ? Math.max(0, Math.floor(state.coins)) : 0;
   state.tasks = Array.isArray(state.tasks)
     ? state.tasks.filter((task) => task && typeof task.text === 'string'
-        && task.text.trim() && typeof task.completed === 'boolean')
+        && task.text.trim() && typeof task.completed === 'boolean'
+        && (task.repeat !== 'weekly' || (Array.isArray(task.days)
+          && task.days.length > 0
+          && task.days.every((day) => Number.isInteger(day) && day >= 0 && day <= 6))))
     : [];
   state.inventory = Object.fromEntries(FOOD_ITEMS.map(({ id }) => [
     id,
@@ -579,6 +647,9 @@ function claimDailyGift() {
 }
 
 dailyGiftButton.addEventListener('click', claimDailyGift);
+taskRepeat.addEventListener('change', () => {
+  taskWeekdays.hidden = taskRepeat.value !== 'weekly';
+});
 taskForm.addEventListener('submit', (event) => {
   event.preventDefault();
   if (addTask(taskInput.value)) {
@@ -589,6 +660,10 @@ taskForm.addEventListener('submit', (event) => {
 taskList.addEventListener('change', (event) => {
   const checkbox = event.target.closest('input[data-task-index]');
   if (checkbox && checkbox.checked) completeTask(Number(checkbox.dataset.taskIndex));
+});
+taskList.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-delete-task]');
+  if (button) deleteTask(Number(button.dataset.deleteTask));
 });
 groceryItems.addEventListener('click', (event) => {
   const button = event.target.closest('[data-buy-food]');
@@ -645,6 +720,7 @@ try {
 window.setInterval(() => {
   if (!saveKey) return;
   updateForElapsedTime();
+  if (renderedTaskDate !== getLocalDateKey()) renderTasks();
   render();
   if (Date.now() - lastSavedAt >= SAVE_INTERVAL_MS) save();
 }, 1000);
@@ -653,6 +729,7 @@ window.addEventListener('pagehide', save);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && saveKey) {
     updateForElapsedTime();
+    if (renderedTaskDate !== getLocalDateKey()) renderTasks();
     render();
     save();
   }
