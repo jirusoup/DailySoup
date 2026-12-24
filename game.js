@@ -94,7 +94,7 @@ let state = { ...DEFAULT_STATE };
 let saveKey = null;
 let lastSavedAt = 0;
 let petName = 'Soupling';
-let pendingFoodId = null;
+let pendingFoodAction = null;
 
 function clamp(value) {
   return Math.max(0, Math.min(100, value));
@@ -333,10 +333,23 @@ function buyFood(foodId) {
   groceryMessage.textContent = `You bought ${item.name}!`;
 }
 
+function requestFoodPurchase(foodId) {
+  const item = getFoodItem(foodId);
+  if (!item || !saveKey) return;
+  if (state.coins < item.price) {
+    groceryMessage.textContent = `You need ${item.price} coins to buy ${item.name}.`;
+    return;
+  }
+
+  pendingFoodAction = { type: 'buy', foodId: item.id };
+  feedConfirmTitle.textContent = `Buy ${item.name}?`;
+  feedConfirmDialog.showModal();
+}
+
 function requestFeed(foodId) {
   const item = getFoodItem(foodId);
   if (!item || !saveKey || (state.inventory[item.id] || 0) < 1) return;
-  pendingFoodId = item.id;
+  pendingFoodAction = { type: 'feed', foodId: item.id };
   feedConfirmTitle.textContent = `Feed ${petName} ${item.name}?`;
   feedConfirmDialog.showModal();
 }
@@ -483,20 +496,21 @@ function claimDailyGift() {
 dailyGiftButton.addEventListener('click', claimDailyGift);
 groceryItems.addEventListener('click', (event) => {
   const button = event.target.closest('[data-buy-food]');
-  if (button) buyFood(button.dataset.buyFood);
+  if (button) requestFoodPurchase(button.dataset.buyFood);
 });
 foodInventory.addEventListener('click', (event) => {
   const button = event.target.closest('[data-feed-food]');
   if (button) requestFeed(button.dataset.feedFood);
 });
 feedConfirmYes.addEventListener('click', () => {
-  const foodId = pendingFoodId;
-  pendingFoodId = null;
+  const action = pendingFoodAction;
+  pendingFoodAction = null;
   feedConfirmDialog.close();
-  if (foodId) feedFood(foodId);
+  if (action?.type === 'buy') buyFood(action.foodId);
+  if (action?.type === 'feed') feedFood(action.foodId);
 });
 feedConfirmNo.addEventListener('click', () => {
-  pendingFoodId = null;
+  pendingFoodAction = null;
   feedConfirmDialog.close();
 });
 dailyGiftImage.addEventListener('error', () => {
