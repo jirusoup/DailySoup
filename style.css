@@ -172,7 +172,7 @@ html, body {
 .daily-gift-fab {
   position: absolute;
   top: 12px;
-  left: 156px;
+  right: 60px;
   z-index: 5;
   display: flex;
   align-items: center;
@@ -206,12 +206,13 @@ html, body {
 .daily-gift-message {
   position: absolute;
   top: 62px;
-  left: 12px;
+  right: 60px;
   z-index: 5;
   max-width: 190px;
   color: var(--text);
   font-size: 8px;
   line-height: 1.6;
+  text-align: right;
   text-shadow: 1px 1px #000;
 }
 
@@ -268,8 +269,8 @@ html, body {
 .food-bowl {
   left: 5%;
   bottom: 8%;
-  width: 72px;
-  height: 72px;
+  width: 60px;
+  height: 60px;
 }
 
 .poop {
