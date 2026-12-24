@@ -1,5 +1,37 @@
 /* ===== DailySoup – Pixel Tamagotchi Style ===== */
 
+@font-face {
+  font-family: "Minecraft Standard";
+  src: url("assets/ui/MinecraftStandard.otf") format("opentype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Minecraft Standard";
+  src: url("assets/ui/MinecraftStandardBold.otf") format("opentype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Minecraft Standard";
+  src: url("assets/ui/MinecraftStandardOblique.otf") format("opentype");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Minecraft Standard";
+  src: url("assets/ui/MinecraftStandardBoldOblique.otf") format("opentype");
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+}
+
 :root {
   --bg: #1a1a2e;
   --room-bg: #2d1b4e;
@@ -42,7 +74,7 @@ html, body {
   height: 100%;
   min-height: 100%;
   overflow: hidden;
-  font-family: 'Press Start 2P', system-ui, sans-serif;
+  font-family: "Minecraft Standard", system-ui, sans-serif;
   background: var(--bg);
   color: var(--text);
 }
