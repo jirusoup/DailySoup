@@ -62,6 +62,7 @@ After the files are on GitHub:
 - Progress saves in the browser
 - Mobile-friendly layout
 - Fishing mini-game: open Games, cast, and tap Reel when a fish bites
+- Catching a fish adds 10 Happiness; staying above 50 Hunger for an hour earns 10 Happiness per additional well-fed hour
 
 The fishing scene uses 180×320 coordinates. Adjust `bobberWater` in `fishing.js` to move the bobber's resting position.
 

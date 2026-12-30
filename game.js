@@ -20,6 +20,14 @@ const STATUS_CONFIG = {
     pointsPerHour: 100 / 18,
     criticalAt: 10,
   },
+  wellFed: {
+    hungerAbove: 50,
+    gracePeriodHours: 1,
+    happinessPointsPerHour: 10,
+  },
+  fishing: {
+    happiness: 10,
+  },
   health: {
     neglectDelayHours: 6,
     pointsPerHourAfterNeglect: 100 / 24,
@@ -61,6 +69,7 @@ const DEFAULT_STATE = {
   energy: 100,
   health: 100,
   appearance: 0,
+  wellFedMs: 0,
   criticalHungerMs: 0,
   neglectedNeedsMs: 0,
   lastGiftDate: '',
@@ -133,9 +142,23 @@ function updateForElapsedTime(now = Date.now()) {
   const hungerAfter = clamp(
     hungerBefore - STATUS_CONFIG.hunger.pointsPerHour * elapsedMs / HOUR_MS,
   );
+  const wellFedBefore = state.wellFedMs;
+  const wellFedElapsedMs = hungerBefore > STATUS_CONFIG.wellFed.hungerAbove
+    ? Math.min(
+        elapsedMs,
+        (hungerBefore - STATUS_CONFIG.wellFed.hungerAbove)
+          / STATUS_CONFIG.hunger.pointsPerHour * HOUR_MS,
+      )
+    : 0;
+  const wellFedAfter = wellFedBefore + wellFedElapsedMs;
+  const gracePeriodMs = STATUS_CONFIG.wellFed.gracePeriodHours * HOUR_MS;
+  const happinessBonusMs = Math.max(0, wellFedAfter - gracePeriodMs)
+    - Math.max(0, wellFedBefore - gracePeriodMs);
   const happinessBefore = state.happiness;
   const happinessAfter = clamp(
-    happinessBefore - STATUS_CONFIG.happiness.pointsPerHour * elapsedMs / HOUR_MS,
+    happinessBefore
+      - STATUS_CONFIG.happiness.pointsPerHour * elapsedMs / HOUR_MS
+      + STATUS_CONFIG.wellFed.happinessPointsPerHour * happinessBonusMs / HOUR_MS,
   );
   const hoursElapsed = elapsedMs / HOUR_MS;
   const timeUntilCriticalMs = hungerBefore <= STATUS_CONFIG.hunger.criticalAt
@@ -180,6 +203,7 @@ function updateForElapsedTime(now = Date.now()) {
 
   state.hunger = hungerAfter;
   state.happiness = happinessAfter;
+  state.wellFedMs = hungerAfter > STATUS_CONFIG.wellFed.hungerAbove ? wellFedAfter : 0;
   state.health = clamp(
     state.health
       - STATUS_CONFIG.health.pointsPerHourAfterNeglect * healthDecayMs / HOUR_MS,
@@ -529,6 +553,21 @@ function feedFood(foodId) {
   foodInventoryMessage.textContent = `${petName} enjoyed the ${item.name}!`;
 }
 
+function rewardFish() {
+  if (!saveKey) return;
+
+  updateForElapsedTime();
+  const previousHappiness = state.happiness;
+  state.happiness = clamp(state.happiness + STATUS_CONFIG.fishing.happiness);
+  if (!save()) {
+    state.happiness = previousHappiness;
+    render();
+    return;
+  }
+
+  render();
+}
+
 function save() {
   if (!saveKey) return false;
   try {
@@ -584,6 +623,7 @@ function load(profile) {
   ]));
   state.lastGiftDate = typeof state.lastGiftDate === 'string' ? state.lastGiftDate : '';
   state.appearance = Number.isFinite(state.appearance) ? clamp(state.appearance) : 0;
+  state.wellFedMs = Number.isFinite(state.wellFedMs) ? Math.max(0, state.wellFedMs) : 0;
   state.health = Number.isFinite(state.health) ? clamp(state.health) : DEFAULT_STATE.health;
   state.criticalHungerMs = Number.isFinite(state.criticalHungerMs)
     ? Math.max(0, state.criticalHungerMs)
@@ -647,6 +687,7 @@ function claimDailyGift() {
 }
 
 dailyGiftButton.addEventListener('click', claimDailyGift);
+document.addEventListener('dailysoup:fish-caught', rewardFish);
 taskRepeat.addEventListener('change', () => {
   taskWeekdays.hidden = taskRepeat.value !== 'weekly';
 });

@@ -8,6 +8,7 @@ function fishingGame() {
   let nextFrame = 0;
   const frames = new Map();
   const elements = new Map();
+  const events = [];
 
   function element() {
     return {
@@ -34,6 +35,7 @@ function fishingGame() {
       return elements.get(selector);
     },
     addEventListener(type, callback) { this.listeners[type] = callback; },
+    dispatchEvent(event) { events.push(event.type); },
   };
   document.querySelector('.fishing-scene').getBoundingClientRect = () => ({
     left: 0, top: 0, width: 180, height: 320,
@@ -45,6 +47,9 @@ function fishingGame() {
     document,
     window,
     Math: math,
+    CustomEvent: class CustomEvent {
+      constructor(type) { this.type = type; }
+    },
     performance: { now: () => now },
     requestAnimationFrame(callback) {
       const id = ++nextFrame;
@@ -65,6 +70,7 @@ function fishingGame() {
       callbacks.forEach((callback) => callback(now));
     },
     frameCount: () => frames.size,
+    events,
   };
 }
 
@@ -95,6 +101,7 @@ test('catch uses the rod tip, moves the bobber and resets', () => {
   assert.ok(Number(segment.attributes.y2) < 226);
   game.tick(600);
   assert.equal(message.textContent, 'Caught: pond fish!');
+  assert.deepEqual(game.events, ['dailysoup:fish-caught']);
   assert.equal('hidden' in line.attributes, true);
   game.tick(2500);
   assert.equal(message.textContent, 'Ready to fish?');
