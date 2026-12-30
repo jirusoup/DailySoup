@@ -188,9 +188,11 @@ test('session catch counter resets on open and tickets gate casting', () => {
   catchFish(game);
   assert.equal(count.textContent, '1');
   assert.equal(dockBucket.hidden, true);
+  game.tick(2500);
   catchFish(game);
   assert.equal(count.textContent, '2');
   assert.equal(dockBucket.hidden, true);
+  game.tick(2500);
   catchFish(game);
   assert.equal(count.textContent, '3');
   assert.equal(dockBucket.hidden, false);
