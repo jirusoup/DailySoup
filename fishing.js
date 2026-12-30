@@ -9,7 +9,7 @@
 
   const characterPosition = { x: 30, y: 99 };
   const rodTip = { x: 45, y: 29 };
-  const bobberWater = { x: 147, y: 188 };
+  const bobberWater = { x: 136, y: 225 };
   const bobberNearDock = { x: 130, y: 178 };
   const bobberSize = 16;
   const assets = {

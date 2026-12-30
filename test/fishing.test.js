@@ -80,6 +80,8 @@ test('catch uses the rod tip, moves the bobber and resets', () => {
   assert.equal(segment.attributes.x1, '81');
   assert.equal(segment.attributes.y1, '132');
   assert.equal('hidden' in line.attributes, false);
+  assert.equal(segment.attributes.x2, '136');
+  assert.ok(Number(segment.attributes.y2) >= 226 && Number(segment.attributes.y2) <= 228);
 
   game.get('#fishing-character').style.left = '20%';
   game.tick(3500);
@@ -89,7 +91,8 @@ test('catch uses the rod tip, moves the bobber and resets', () => {
   assert.match(game.get('#fishing-character').src, /fishingreeling\.gif$/);
   assert.match(game.get('#fishing-bobber').src, /bobberreel\.gif$/);
   game.tick(600);
-  assert.ok(Number(segment.attributes.x2) < 147);
+  assert.ok(Number(segment.attributes.x2) < 136);
+  assert.ok(Number(segment.attributes.y2) < 226);
   game.tick(600);
   assert.equal(message.textContent, 'Caught: pond fish!');
   assert.equal('hidden' in line.attributes, true);
