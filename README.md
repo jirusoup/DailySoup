@@ -51,6 +51,7 @@ After the files are on GitHub:
 - Status decay continues while the game is closed and is calculated from elapsed time
 - Hidden cleanliness decreases over time; poop appears below 50, and the clean button restores it to 100
 - The food bowl appears empty when Hunger is below 50
+- The bedroom changes between day (8am–4:59pm) and night (5pm–7:59am) using the player's local time
 - Add or delete real-life tasks and earn 5 coins for each completion
 - Set tasks to repeat daily or weekly on selected weekdays; repeating tasks can be completed once per scheduled local calendar day
 - Decay and care balance settings are configurable in `STATUS_CONFIG` in `game.js`

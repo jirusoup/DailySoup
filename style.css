@@ -176,6 +176,12 @@ html, body {
   min-height: 0;
 }
 
+.pet-area.is-night {
+  background-image:
+    url("assets/ui/bedroomnight.png"),
+    linear-gradient(#ef839d 50%, #49c37b 50%);
+}
+
 .notification-fab {
   position: absolute;
   top: 0;
