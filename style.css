@@ -672,6 +672,17 @@ html, body {
   text-align: center;
 }
 
+.fishing-catch {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.fishing-catch[hidden] {
+  display: none;
+}
+
 .fishing-action {
   min-width: 120px;
   min-height: 48px;

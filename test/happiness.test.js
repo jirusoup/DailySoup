@@ -21,6 +21,7 @@ function declaration(start, opening) {
 
 const statusConfig = declaration('const STATUS_CONFIG =', '{');
 const updateForElapsedTime = declaration('function updateForElapsedTime(', '{');
+const rewardFish = declaration('function rewardFish(', '{');
 
 function update(state, now) {
   const context = { state, Date };
@@ -69,4 +70,26 @@ test('hunger at or below 50 earns no well-fed happiness', () => {
   update(state, 60 * 60 * 1000);
   assert.equal(state.wellFedMs, 0);
   assert.ok(Math.abs(state.happiness - (60 - 100 / 18)) < 0.001);
+});
+
+test('fish rewards save coins and happiness together and roll back on failure', () => {
+  for (const saved of [true, false]) {
+    const state = { coins: 7, happiness: 80 };
+    let prevented = false;
+    let savedState;
+    const context = {
+      state,
+      saveKey: 'profile',
+      STATUS_CONFIG: { fishing: { happiness: 10 } },
+      updateForElapsedTime() {},
+      clamp: (value) => Math.min(100, value),
+      save() { savedState = { ...state }; return saved; },
+      render() {},
+    };
+    const reward = vm.runInNewContext(`${rewardFish}\nrewardFish`, context);
+    reward({ detail: { coins: 15 }, preventDefault() { prevented = true; } });
+    assert.deepEqual(savedState, { coins: 22, happiness: 90 });
+    assert.deepEqual(state, saved ? { coins: 22, happiness: 90 } : { coins: 7, happiness: 80 });
+    assert.equal(prevented, !saved);
+  }
 });

@@ -553,15 +553,22 @@ function feedFood(foodId) {
   foodInventoryMessage.textContent = `${petName} enjoyed the ${item.name}!`;
 }
 
-function rewardFish() {
-  if (!saveKey) return;
+function rewardFish(event) {
+  if (!saveKey) {
+    event.preventDefault();
+    return;
+  }
 
   updateForElapsedTime();
   const previousHappiness = state.happiness;
+  const previousCoins = state.coins;
   state.happiness = clamp(state.happiness + STATUS_CONFIG.fishing.happiness);
+  state.coins += event.detail.coins;
   if (!save()) {
     state.happiness = previousHappiness;
+    state.coins = previousCoins;
     render();
+    event.preventDefault();
     return;
   }
 
