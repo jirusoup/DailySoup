@@ -62,7 +62,7 @@ After the files are on GitHub:
 - Progress saves in the browser
 - Mobile-friendly layout
 - Fishing mini-game: open Games, cast, and tap Reel when a fish bites. Small, Medium, and Large catches each have a 30% chance and award 1, 3, and 5 coins; Rare catches have a 10% chance and award 15 coins. Fish within a category are equally likely.
-- Fishing images are in `assets/assets/shop/fishing`; add `tadpole.png` there to show the Tadpole image
+- Fishing images are in `assets/assets/shop/fishing`
 - Catching a fish adds 10 Happiness; staying above 50 Hunger for an hour earns 10 Happiness per additional well-fed hour
 
 The fishing scene uses 180×320 coordinates. Adjust `bobberWater` in `fishing.js` to move the bobber's resting position.
