@@ -594,6 +594,95 @@ html, body {
     var(--bg);
 }
 
+.screen.fishing-screen {
+  padding: 0;
+  overflow: hidden;
+  background: #1a1a2e;
+}
+
+.fishing-scene {
+  position: relative;
+  width: min(100%, 56.25dvh);
+  aspect-ratio: 180 / 320;
+  overflow: hidden;
+}
+
+.fishing-background,
+.fishing-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.fishing-background,
+.fishing-character,
+.fishing-bobber {
+  image-rendering: pixelated;
+}
+
+.fishing-line {
+  shape-rendering: crispEdges;
+}
+
+.fishing-line[hidden],
+.fishing-bobber[hidden] {
+  display: none;
+}
+
+.fishing-character,
+.fishing-bobber {
+  position: absolute;
+  pointer-events: none;
+}
+
+.fishing-character {
+  width: 35.5556%;
+  height: 20%;
+}
+
+.fishing-bobber {
+  width: 8.8889%;
+  height: 5%;
+}
+
+.fishing-back {
+  top: 8px;
+  right: 8px;
+}
+
+.fishing-controls {
+  position: absolute;
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  left: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.fishing-message {
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: #000b;
+  font-size: 10px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.fishing-action {
+  min-width: 120px;
+  min-height: 48px;
+  touch-action: manipulation;
+}
+
+.fishing-action:disabled {
+  opacity: 0.75;
+  cursor: default;
+}
+
 .screen.tasks-screen {
   align-items: flex-start;
   background: #c6ffba url("assets/ui/tasks.png") center / 100% 100% no-repeat;

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>DailySoup</title>
-  <link rel="stylesheet" href="style.css?v=39" />
+  <link rel="stylesheet" href="style.css?v=40" />
 </head>
 <body>
   <div id="app">
@@ -163,11 +163,32 @@
       </button>
       <div class="destination-content">
         <h2 id="games-title">Games</h2>
-        <p>This page is coming soon!</p>
+        <div class="shop-categories">
+          <button class="destination-btn" type="button" data-open-screen="fishing">
+            <span>Fishing</span>
+          </button>
+        </div>
         <button class="back-btn" type="button" data-back="home">
           <img class="back-icon" src="assets/ui/back.png" alt="" />
           <span>Back to bedroom</span>
         </button>
+      </div>
+    </section>
+    <section class="screen destination-screen fishing-screen hidden" id="fishing-screen" aria-label="Fishing" aria-hidden="true">
+      <div class="fishing-scene">
+        <img class="fishing-background" src="assets/ui/fishpond.png" alt="" />
+        <svg class="fishing-line" viewBox="0 0 180 320" aria-hidden="true" hidden>
+          <line id="fishing-line-segment" stroke="#f4e7c2" stroke-width="1" />
+        </svg>
+        <img id="fishing-character" class="fishing-character" src="assets/pet/fishingidle.gif" alt="" />
+        <img id="fishing-bobber" class="fishing-bobber" src="assets/ui/bobberidle.gif" alt="" hidden />
+        <button class="screen-close fishing-back" type="button" aria-label="Back to games" data-back="games">
+          <img src="assets/ui/back.png" alt="" />
+        </button>
+        <div class="fishing-controls">
+          <p id="fishing-message" class="fishing-message" role="status" aria-live="polite">Ready to fish?</p>
+          <button class="back-btn fishing-action" id="fishing-action" type="button">Fishing</button>
+        </div>
       </div>
     </section>
     <section class="screen destination-screen hidden" id="shop-screen" aria-labelledby="shop-title" aria-hidden="true">
@@ -322,6 +343,7 @@
   </div>
   <script src="profile.js?v=2" defer></script>
   <script src="game.js?v=10" defer></script>
-  <script src="navigation.js?v=2" defer></script>
+  <script src="navigation.js?v=3" defer></script>
+  <script src="fishing.js?v=1" defer></script>
 </body>
 </html>
