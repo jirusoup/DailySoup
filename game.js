@@ -11,6 +11,11 @@ const FOOD_ITEMS = [
   { id: 'milk', name: 'Milk', price: 2, hunger: 20, emoji: '🥛' },
   { id: 'popsicle', name: 'Popsicle', price: 5, hunger: 20, emoji: '🍧' },
 ];
+const TOY_ITEMS = [
+  { id: 'console', name: 'Console', price: 25, emoji: '🎮', gif: 'assets/ui/playconsole.gif', durationMs: 930 },
+  { id: 'duck', name: 'Rocking Duck', price: 15, emoji: '🦆', gif: 'assets/ui/playduck.gif', durationMs: 1860 },
+];
+const TOY_EFFECTS = { energy: 25, happiness: 15 };
 const STATUS_CONFIG = {
   hunger: {
     pointsPerHour: 100 / 12,
@@ -94,6 +99,10 @@ const groceryItems = $('#grocery-items');
 const groceryMessage = $('#grocery-message');
 const foodInventory = $('#food-inventory');
 const foodInventoryMessage = $('#food-inventory-message');
+const toyShopItems = $('#toyshop-items');
+const toyShopMessage = $('#toyshop-message');
+const toyShopCoinCount = $('#toyshop-coin-count');
+const toyInventory = $('#toy-inventory');
 const feedConfirmDialog = $('#feed-confirm-dialog');
 const feedConfirmTitle = $('#feed-confirm-title');
 const feedConfirmYes = $('#feed-confirm-yes');
@@ -115,6 +124,7 @@ let saveKey = null;
 let lastSavedAt = 0;
 let petName = 'Soupling';
 let pendingFoodAction = null;
+let toyPlayTimer = null;
 let renderedTaskDate = '';
 const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -225,9 +235,11 @@ function updateForElapsedTime(now = Date.now()) {
 function render() {
   coinCount.textContent = String(state.coins);
   groceryCoinCount.textContent = String(state.coins);
+  toyShopCoinCount.textContent = String(state.coins);
   dailyGiftButton.hidden = state.lastGiftDate === getLocalDateKey();
   renderFoodShop();
   renderFoodInventory();
+  renderToys();
 
   for (const [name, elements] of Object.entries(statElements)) {
     const value = Math.round(clamp(state[name]));
@@ -256,7 +268,7 @@ function render() {
       : lowestStatus < STATUS_CONFIG.mood.sadBelow
         ? 'sad'
         : 'idle';
-  if (gamePetSprite.dataset.mood !== mood) {
+  if (!toyPlayTimer && gamePetSprite.dataset.mood !== mood) {
     gamePetSprite.dataset.mood = mood;
     gamePetSprite.src = isEgg ? 'assets/ui/egg1.gif' : STATUS_CONFIG.mood.sprites[mood];
   }
@@ -286,8 +298,13 @@ function createFoodCard(item, mode) {
   card.className = 'food-card';
   if (!isShop) {
     card.type = 'button';
-    card.dataset.feedFood = item.id;
-    card.setAttribute('aria-label', `Feed ${petName} ${item.name}`);
+    if (item.gif) {
+      card.dataset.useToy = item.id;
+      card.setAttribute('aria-label', `Play with ${item.name}`);
+    } else {
+      card.dataset.feedFood = item.id;
+      card.setAttribute('aria-label', `Feed ${petName} ${item.name}`);
+    }
   }
 
   const picture = document.createElement('span');
@@ -296,7 +313,7 @@ function createFoodCard(item, mode) {
   const fallback = document.createElement('span');
   fallback.textContent = item.emoji;
   const image = document.createElement('img');
-  image.src = `assets/assets/shop/food/${item.id}.png`;
+  image.src = `assets/assets/shop/${item.gif ? 'toys' : 'food'}/${item.id}.png`;
   image.alt = '';
   image.addEventListener('error', () => {
     image.hidden = true;
@@ -317,16 +334,22 @@ function createFoodCard(item, mode) {
     const buyButton = document.createElement('button');
     buyButton.className = 'food-buy';
     buyButton.type = 'button';
-    buyButton.dataset.buyFood = item.id;
+    if (item.gif) buyButton.dataset.buyToy = item.id;
+    else buyButton.dataset.buyFood = item.id;
     buyButton.setAttribute('aria-label', `Buy ${item.name} for ${item.price} coins`);
-    buyButton.disabled = state.coins < item.price;
+    buyButton.disabled = state.coins < item.price || (item.gif && state.inventory[item.id] > 0);
     const coinImage = document.createElement('img');
     coinImage.src = 'assets/ui/coin.png';
     coinImage.alt = '';
     coinImage.setAttribute('aria-hidden', 'true');
     const price = document.createElement('span');
     price.textContent = String(item.price);
-    buyButton.append(coinImage, price);
+    if (item.gif && state.inventory[item.id] > 0) {
+      price.textContent = 'Owned';
+      buyButton.append(price);
+    } else {
+      buyButton.append(coinImage, price);
+    }
     card.append(buyButton);
   }
 
@@ -355,6 +378,77 @@ function renderFoodInventory() {
     card.append(quantity);
     return card;
   }));
+}
+
+function renderToys() {
+  toyShopItems.replaceChildren(...TOY_ITEMS.map((item) => createFoodCard(item, 'shop')));
+  const owned = TOY_ITEMS.filter((item) => state.inventory[item.id] > 0);
+  if (owned.length === 0) {
+    const emptyMessage = document.createElement('p');
+    emptyMessage.className = 'food-empty';
+    emptyMessage.textContent = 'You have no toys yet. Visit the Toys shop to buy some.';
+    toyInventory.replaceChildren(emptyMessage);
+    return;
+  }
+  toyInventory.replaceChildren(...owned.map((item) => createFoodCard(item, 'inventory')));
+}
+
+function buyToy(toyId) {
+  const item = TOY_ITEMS.find((toy) => toy.id === toyId);
+  if (!item || !saveKey || state.inventory[item.id] > 0) return;
+  if (state.coins < item.price) {
+    toyShopMessage.textContent = `You need ${item.price} coins to buy ${item.name}.`;
+    return;
+  }
+
+  updateForElapsedTime();
+  const previousCoins = state.coins;
+  state.coins -= item.price;
+  state.inventory[item.id] = 1;
+  if (!save()) {
+    state.coins = previousCoins;
+    state.inventory[item.id] = 0;
+    render();
+    toyShopMessage.textContent = `Could not save your ${item.name} purchase. Please try again.`;
+    return;
+  }
+
+  render();
+  toyShopMessage.textContent = `You bought ${item.name}!`;
+}
+
+function playWithToy(toyId) {
+  const item = TOY_ITEMS.find((toy) => toy.id === toyId);
+  if (!item || !saveKey || !(state.inventory[item.id] > 0) || toyPlayTimer) return;
+  if (gamePetSprite.dataset.mood === 'egg') return;
+
+  updateForElapsedTime();
+  const previousEnergy = state.energy;
+  const previousHappiness = state.happiness;
+  state.energy = clamp(state.energy + TOY_EFFECTS.energy);
+  state.happiness = clamp(state.happiness + TOY_EFFECTS.happiness);
+  if (
+    state.hunger > STATUS_CONFIG.hunger.criticalAt
+    && state.happiness > STATUS_CONFIG.happiness.criticalAt
+  ) {
+    state.neglectedNeedsMs = 0;
+  }
+  if (!save()) {
+    state.energy = previousEnergy;
+    state.happiness = previousHappiness;
+    render();
+    return;
+  }
+
+  render();
+  showScreen('home');
+  // Query string forces the gif to restart from its first frame.
+  gamePetSprite.src = `${item.gif}?t=${Date.now()}`;
+  toyPlayTimer = window.setTimeout(() => {
+    toyPlayTimer = null;
+    gamePetSprite.dataset.mood = '';
+    render();
+  }, item.durationMs);
 }
 
 function renderTasks() {
@@ -511,6 +605,18 @@ function requestFoodPurchase(foodId) {
   feedConfirmDialog.showModal();
 }
 
+function requestToyPurchase(toyId) {
+  const item = TOY_ITEMS.find((toy) => toy.id === toyId);
+  if (!item || !saveKey || state.inventory[item.id] > 0) return;
+  if (state.coins < item.price) {
+    toyShopMessage.textContent = `You need ${item.price} coins to buy ${item.name}.`;
+    return;
+  }
+  pendingFoodAction = { type: 'buyToy', foodId: item.id };
+  feedConfirmTitle.textContent = `Buy ${item.name}?`;
+  feedConfirmDialog.showModal();
+}
+
 function requestFeed(foodId) {
   const item = getFoodItem(foodId);
   if (!item || !saveKey || (state.inventory[item.id] || 0) < 1) return;
@@ -624,7 +730,7 @@ function load(profile) {
           && task.days.length > 0
           && task.days.every((day) => Number.isInteger(day) && day >= 0 && day <= 6))))
     : [];
-  state.inventory = Object.fromEntries(FOOD_ITEMS.map(({ id }) => [
+  state.inventory = Object.fromEntries([...FOOD_ITEMS, ...TOY_ITEMS].map(({ id }) => [
     id,
     Number.isFinite(state.inventory[id]) ? Math.max(0, Math.floor(state.inventory[id])) : 0,
   ]));
@@ -717,6 +823,14 @@ groceryItems.addEventListener('click', (event) => {
   const button = event.target.closest('[data-buy-food]');
   if (button) requestFoodPurchase(button.dataset.buyFood);
 });
+toyShopItems.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-buy-toy]');
+  if (button) requestToyPurchase(button.dataset.buyToy);
+});
+toyInventory.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-use-toy]');
+  if (button) playWithToy(button.dataset.useToy);
+});
 foodInventory.addEventListener('click', (event) => {
   const button = event.target.closest('[data-feed-food]');
   if (button) requestFeed(button.dataset.feedFood);
@@ -725,6 +839,7 @@ feedConfirmYes.addEventListener('click', () => {
   const action = pendingFoodAction;
   pendingFoodAction = null;
   feedConfirmDialog.close();
+  if (action?.type === 'buyToy') buyToy(action.foodId);
   if (action?.type === 'buy') buyFood(action.foodId);
   if (action?.type === 'feed') feedFood(action.foodId);
 });

@@ -60,6 +60,7 @@ After the files are on GitHub:
 - Grocery shop sells Apple, Banana, Fried Egg, and Milk for 2 coins; Candy, Dango, and Popsicle for 5 coins; and Meat for 10 coins
 - Purchased food stays in the player's saved inventory until fed; feeding adds the item's Hunger points and 10 Happiness
 - Food images are stored in `assets/assets/shop/food` using the item filenames shown in the shop (for example, `apple.png`)
+- Toys shop (Shop > Toys) sells Console for 25 coins and Rocking Duck for 15 coins (one-time purchases); owned toys appear on the home screen's toy button, and using one plays its gif (`playconsole.gif`/`playduck.gif`) once in place of the pet sprite and adds 25 Energy and 15 Happiness
 - Progress saves in the browser
 - Mobile-friendly layout
 - Fishing mini-game: open Games, cast, and tap Reel when a fish bites. Small, Medium, and Large catches each have a 30% chance and award 1, 3, and 5 coins; Rare catches have a 10% chance and award 15 coins. Fish within a category are equally likely.
