@@ -8,7 +8,7 @@ Take care of your **Soupling**, complete habits, play mini-games, and customize 
 
 1. Download or clone this repository
 2. Open `index.html` in your browser  
-   (Make sure the whole folder is kept together — `index.html`, `style.css`, `game.js`, and the `assets` folder must stay in the same place)
+   (Keep the whole folder together, including the HTML, CSS, JavaScript files, and `assets` folder.)
 
 ## How to Put This on GitHub
 
@@ -22,7 +22,7 @@ Take care of your **Soupling**, complete habits, play mini-games, and customize 
 6. Drag the entire contents of the `dailysoup` folder into the upload area:
    - `index.html`
    - `style.css`
-   - `game.js`
+   - All JavaScript files
    - `README.md`
    - `assets` folder (with everything inside it)
 7. Click **Commit changes**
@@ -61,12 +61,15 @@ After the files are on GitHub:
 - Food images are stored in `assets/assets/shop/food` using the item filenames shown in the shop (for example, `apple.png`)
 - Progress saves in the browser
 - Mobile-friendly layout
+- Fishing mini-game: open Games, cast, and tap Reel when a fish bites
+
+The fishing scene uses 180×320 coordinates. Adjust `bobberWater` in `fishing.js` to move the bobber's resting position.
 
 ## Coming Soon
 
 - Daily Planner habits
 - Clothes shopping and additional shop categories
-- Mini-games
+- More mini-games
 - Multiple Souplings
 
 ## Credits

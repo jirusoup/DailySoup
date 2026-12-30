@@ -19,6 +19,7 @@ function showScreen(name) {
   document.querySelectorAll('.nav-btn').forEach((button) => {
     button.classList.toggle('active', button.dataset.openScreen === name);
   });
+  document.dispatchEvent(new CustomEvent('dailysoup:screen-change', { detail: { name } }));
 }
 
 document.querySelectorAll('[data-open-screen]').forEach((button) => {
