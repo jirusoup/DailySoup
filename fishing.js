@@ -8,6 +8,9 @@
   const action = document.querySelector('#fishing-action');
   const catchImage = document.querySelector('#fishing-catch');
   const catchCount = document.querySelector('#fishing-catch-count');
+  const dockBucket = document.querySelector('#fishing-bucket');
+  const emptyBucket = 'assets/ui/fishbucketempty.png';
+  const fullBucket = 'assets/ui/fishbucket.png';
 
   const fishCategories = [
     { name: 'Small', coins: 1, fish: [
@@ -90,6 +93,7 @@
       if (saved) {
         sessionCatches += 1;
         catchCount.textContent = String(sessionCatches);
+        if (sessionCatches > 2) dockBucket.src = fullBucket;
         message.textContent = `Caught: ${fish.name} (${fish.category})! +${fish.coins} ${fish.coins === 1 ? 'coin' : 'coins'}`;
         catchImage.src = `assets/assets/shop/fishing/${fish.image}.png`;
         catchImage.hidden = false;
@@ -142,6 +146,7 @@
     active = true;
     sessionCatches = 0;
     catchCount.textContent = '0';
+    dockBucket.src = emptyBucket;
     positionSprite(character, characterPosition.x, characterPosition.y);
     setState('idle', performance.now());
     frame = requestAnimationFrame(draw);

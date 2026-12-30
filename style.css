@@ -634,6 +634,16 @@ html, body {
   pointer-events: none;
 }
 
+.fishing-bucket {
+  position: absolute;
+  top: 43.5%;
+  left: 15%;
+  width: 24%;
+  height: 13.5%;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
 .fishing-background,
 .fishing-character,
 .fishing-bobber {
