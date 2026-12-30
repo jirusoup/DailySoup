@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-function fishingGame() {
+function fishingGame(randomValues = [], saveSucceeds = true) {
   let now = 0;
   let nextFrame = 0;
   const frames = new Map();
@@ -35,20 +35,23 @@ function fishingGame() {
       return elements.get(selector);
     },
     addEventListener(type, callback) { this.listeners[type] = callback; },
-    dispatchEvent(event) { events.push(event.type); },
+    dispatchEvent(event) {
+      events.push(event);
+      return saveSucceeds;
+    },
   };
   document.querySelector('.fishing-scene').getBoundingClientRect = () => ({
     left: 0, top: 0, width: 180, height: 320,
   });
   const window = { addEventListener() {} };
   const math = Object.create(Math);
-  math.random = () => 0;
+  math.random = () => randomValues.shift() ?? 0;
   vm.runInNewContext(fs.readFileSync('fishing.js', 'utf8'), {
     document,
     window,
     Math: math,
     CustomEvent: class CustomEvent {
-      constructor(type) { this.type = type; }
+      constructor(type, options) { this.type = type; this.detail = options.detail; }
     },
     performance: { now: () => now },
     requestAnimationFrame(callback) {
@@ -100,11 +103,60 @@ test('catch uses the rod tip, moves the bobber and resets', () => {
   assert.ok(Number(segment.attributes.x2) < 136);
   assert.ok(Number(segment.attributes.y2) < 226);
   game.tick(600);
-  assert.equal(message.textContent, 'Caught: pond fish!');
-  assert.deepEqual(game.events, ['dailysoup:fish-caught']);
+  assert.equal(message.textContent, 'Caught: Crab (Small)! +1 coin');
+  assert.equal(game.events.length, 1);
+  assert.equal(game.events[0].type, 'dailysoup:fish-caught');
+  assert.equal(game.get('#fishing-catch').src, 'assets/assets/shop/fishing/crab.png');
+  assert.equal(game.get('#fishing-catch').hidden, false);
   assert.equal('hidden' in line.attributes, true);
   game.tick(2500);
   assert.equal(message.textContent, 'Ready to fish?');
+  assert.equal(game.get('#fishing-catch').hidden, true);
+});
+
+function catchFish(game) {
+  game.open('fishing');
+  game.click();
+  game.tick(500);
+  game.tick(3500);
+  game.click();
+  game.tick(1200);
+}
+
+test('category boundaries and fish selection determine the reward', () => {
+  const cases = [
+    [0, 0.999, 'Sea Horse', 'Small', 1, 'seahorse'],
+    [0.299999, 0.15, 'Tadpole', 'Small', 1, 'tadpole'],
+    [0.3, 0, 'Pufferfish', 'Medium', 3, 'pufferfish'],
+    [0.599999, 0.999, 'Angel Fish', 'Medium', 3, 'angelfish'],
+    [0.6, 0, 'Bass', 'Large', 5, 'bass'],
+    [0.899999, 0.999, 'Squid', 'Large', 5, 'squid'],
+    [0.9, 0, 'Ribbon Eel', 'Rare', 15, 'ribboneel'],
+    [0.999999, 0.999, 'King Crab', 'Rare', 15, 'kingcrab'],
+  ];
+  for (const [roll, fishRoll, name, category, coins, image] of cases) {
+    const game = fishingGame([0, roll, fishRoll]);
+    catchFish(game);
+    const fish = game.events[0].detail;
+    assert.equal(fish.name, name);
+    assert.equal(fish.category, category);
+    assert.equal(fish.coins, coins);
+    assert.equal(fish.image, image);
+    assert.match(game.get('#fishing-catch').src, new RegExp(`/${image}\\.png$`));
+  }
+});
+
+test('missing catch image is hidden and failed saves do not claim a reward', () => {
+  const missingImage = fishingGame([0, 0, 0.15]);
+  catchFish(missingImage);
+  missingImage.get('#fishing-catch').listeners.error();
+  assert.equal(missingImage.get('#fishing-catch').hidden, true);
+  assert.match(missingImage.get('#fishing-message').textContent, /Tadpole/);
+
+  const failedSave = fishingGame([], false);
+  catchFish(failedSave);
+  assert.equal(failedSave.get('#fishing-message').textContent, 'Could not save your catch. Please try again.');
+  assert.equal(failedSave.get('#fishing-catch').hidden, true);
 });
 
 test('missed bites resume waiting and leaving cancels the loop', () => {

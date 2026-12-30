@@ -6,6 +6,24 @@
   const lineSegment = document.querySelector('#fishing-line-segment');
   const message = document.querySelector('#fishing-message');
   const action = document.querySelector('#fishing-action');
+  const catchImage = document.querySelector('#fishing-catch');
+
+  const fishCategories = [
+    { name: 'Small', coins: 1, fish: [
+      ['Crab', 'crab'], ['Tadpole', 'tadpole'], ['Clownfish', 'clownfish'],
+      ['Seaweed', 'seaweed'], ['Anchovy', 'anchovy'], ['Shrimp', 'shrimp'],
+      ['Sea Horse', 'seahorse'],
+    ] },
+    { name: 'Medium', coins: 3, fish: [
+      ['Pufferfish', 'pufferfish'], ['Red Snapper', 'redsnapper'], ['Angel Fish', 'angelfish'],
+    ] },
+    { name: 'Large', coins: 5, fish: [
+      ['Bass', 'bass'], ['Salmon', 'salmon'], ['Tuna', 'tuna'], ['Squid', 'squid'],
+    ] },
+    { name: 'Rare', coins: 15, fish: [
+      ['Ribbon Eel', 'ribboneel'], ['Vampire Squid', 'vampiresquid'], ['King Crab', 'kingcrab'],
+    ] },
+  ];
 
   const characterPosition = { x: 30, y: 99 };
   const rodTip = { x: 45, y: 29 };
@@ -24,6 +42,13 @@
   let biteDelay = 0;
   let frame = null;
   let active = false;
+
+  function chooseFish() {
+    const roll = Math.random();
+    const category = fishCategories[roll < 0.3 ? 0 : roll < 0.6 ? 1 : roll < 0.9 ? 2 : 3];
+    const [name, image] = category.fish[Math.floor(Math.random() * category.fish.length)];
+    return { name, image, category: category.name, coins: category.coins };
+  }
 
   function positionSprite(sprite, x, y) {
     sprite.style.left = `${x / 180 * 100}%`;
@@ -48,15 +73,29 @@
       waiting: 'Waiting for a bite...',
       bite: 'A bite! Reel now!',
       reeling: 'Reeling...',
-      caught: 'Caught: pond fish!',
+      caught: '',
       missed: 'The fish got away!',
     };
     message.textContent = messages[state];
+    if (state !== 'caught') catchImage.hidden = true;
     if (state === 'waiting') biteDelay = 3500 + Math.random() * 4500;
     if (state === 'caught' && previousState === 'reeling') {
-      document.dispatchEvent(new CustomEvent('dailysoup:fish-caught'));
+      const fish = chooseFish();
+      const saved = document.dispatchEvent(new CustomEvent('dailysoup:fish-caught', {
+        detail: fish,
+        cancelable: true,
+      }));
+      if (saved) {
+        message.textContent = `Caught: ${fish.name} (${fish.category})! +${fish.coins} ${fish.coins === 1 ? 'coin' : 'coins'}`;
+        catchImage.src = `assets/assets/shop/fishing/${fish.image}.png`;
+        catchImage.hidden = false;
+      } else {
+        message.textContent = 'Could not save your catch. Please try again.';
+      }
     }
   }
+
+  catchImage.addEventListener('error', () => { catchImage.hidden = true; });
 
   function draw(now) {
     const elapsed = now - stateStarted;
