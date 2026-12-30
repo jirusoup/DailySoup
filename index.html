@@ -189,6 +189,14 @@
         <button class="screen-close fishing-back" type="button" aria-label="Back to games" data-back="games">
           <img src="assets/ui/back.png" alt="" />
         </button>
+        <div class="fishing-counter fishing-tickets" role="status" aria-label="Fish tickets">
+          <img src="assets/ui/fishticket.png" alt="" />
+          <span data-fish-ticket-count>0</span>
+        </div>
+        <div class="fishing-counter fishing-catch-count" role="status" aria-label="Fish caught this session">
+          <img src="assets/ui/fishcount.png" alt="" />
+          <span id="fishing-catch-count">0</span>
+        </div>
         <div class="fishing-controls">
           <img id="fishing-catch" class="fishing-catch" alt="" hidden />
           <p id="fishing-message" class="fishing-message" role="status" aria-live="polite">Ready to fish?</p>
@@ -220,6 +228,12 @@
               <img src="assets/ui/toymenu.png" alt="" />
             </span>
             <span>Toys</span>
+          </button>
+          <button class="destination-btn" type="button" data-open-screen="tickets">
+            <span class="destination-icon">
+              <img src="assets/ui/fishticket.png" alt="" />
+            </span>
+            <span>Fish Tickets</span>
           </button>
         </div>
         <button class="back-btn" type="button" data-back="home">
@@ -268,6 +282,33 @@
         <button class="back-btn" type="button" data-back="home">
           <img class="back-icon" src="assets/ui/back.png" alt="" />
           <span>Back to bedroom</span>
+        </button>
+      </div>
+    </section>
+    <section class="screen destination-screen food-destination-screen hidden" id="tickets-screen" aria-labelledby="tickets-title" aria-hidden="true">
+      <button class="screen-close" type="button" aria-label="Close screen and return to bedroom" data-back="home">
+        <img src="assets/ui/close.png" alt="" />
+      </button>
+      <div class="destination-content">
+        <h2 id="tickets-title">Fish Tickets</h2>
+        <p>Your coins: <span id="tickets-coin-count">0</span></p>
+        <p class="food-message" id="tickets-message" role="status" aria-live="polite"></p>
+        <div class="food-grid" aria-label="Fish tickets for sale">
+          <article class="food-card">
+            <span class="food-picture" aria-hidden="true">
+              <img src="assets/ui/fishticket.png" alt="" />
+            </span>
+            <span class="food-name">Fish Ticket</span>
+            <span class="food-details">Owned: <span data-fish-ticket-count>0</span></span>
+            <button class="food-buy" id="buy-fish-ticket" type="button" aria-label="Buy Fish Ticket for 5 coins">
+              <img src="assets/ui/coin.png" alt="" aria-hidden="true" />
+              <span>5</span>
+            </button>
+          </article>
+        </div>
+        <button class="back-btn" type="button" data-back="shop">
+          <img class="back-icon" src="assets/ui/back.png" alt="" />
+          <span>Back to shop</span>
         </button>
       </div>
     </section>

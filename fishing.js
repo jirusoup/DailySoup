@@ -7,6 +7,7 @@
   const message = document.querySelector('#fishing-message');
   const action = document.querySelector('#fishing-action');
   const catchImage = document.querySelector('#fishing-catch');
+  const catchCount = document.querySelector('#fishing-catch-count');
 
   const fishCategories = [
     { name: 'Small', coins: 1, fish: [
@@ -42,6 +43,7 @@
   let biteDelay = 0;
   let frame = null;
   let active = false;
+  let sessionCatches = 0;
 
   function chooseFish() {
     const roll = Math.random();
@@ -86,6 +88,8 @@
         cancelable: true,
       }));
       if (saved) {
+        sessionCatches += 1;
+        catchCount.textContent = String(sessionCatches);
         message.textContent = `Caught: ${fish.name} (${fish.category})! +${fish.coins} ${fish.coins === 1 ? 'coin' : 'coins'}`;
         catchImage.src = `assets/assets/shop/fishing/${fish.image}.png`;
         catchImage.hidden = false;
@@ -136,6 +140,8 @@
   function start() {
     if (active) return;
     active = true;
+    sessionCatches = 0;
+    catchCount.textContent = '0';
     positionSprite(character, characterPosition.x, characterPosition.y);
     setState('idle', performance.now());
     frame = requestAnimationFrame(draw);
@@ -143,7 +149,14 @@
 
   action.addEventListener('click', () => {
     const now = performance.now();
-    if (state === 'idle') setState('casting', now);
+    if (state === 'idle') {
+      const allowed = document.dispatchEvent(new CustomEvent('dailysoup:fish-cast', { cancelable: true }));
+      if (!allowed) {
+        message.textContent = 'You need a Fish Ticket to fish. Buy more in the shop!';
+        return;
+      }
+      setState('casting', now);
+    }
     else if (state === 'bite') {
       setState(now - stateStarted < 3000 ? 'reeling' : 'missed', now);
     }

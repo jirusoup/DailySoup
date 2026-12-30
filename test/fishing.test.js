@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-function fishingGame(randomValues = [], saveSucceeds = true) {
+function fishingGame(randomValues = [], saveSucceeds = true, ticketAvailable = true) {
   let now = 0;
   let nextFrame = 0;
   const frames = new Map();
@@ -36,6 +36,7 @@ function fishingGame(randomValues = [], saveSucceeds = true) {
     },
     addEventListener(type, callback) { this.listeners[type] = callback; },
     dispatchEvent(event) {
+      if (event.type === 'dailysoup:fish-cast') return ticketAvailable;
       events.push(event);
       return saveSucceeds;
     },
@@ -51,7 +52,7 @@ function fishingGame(randomValues = [], saveSucceeds = true) {
     window,
     Math: math,
     CustomEvent: class CustomEvent {
-      constructor(type, options) { this.type = type; this.detail = options.detail; }
+      constructor(type, options) { this.type = type; this.detail = options?.detail; }
     },
     performance: { now: () => now },
     requestAnimationFrame(callback) {
@@ -178,4 +179,21 @@ test('missed bites resume waiting and leaving cancels the loop', () => {
   game.open('fishing');
   assert.equal(message.textContent, 'Ready to fish?');
   assert.equal(game.frameCount(), 1);
+});
+
+test('session catch counter resets on open and tickets gate casting', () => {
+  const game = fishingGame();
+  const count = game.get('#fishing-catch-count');
+  catchFish(game);
+  assert.equal(count.textContent, '1');
+  game.open('games');
+  game.open('fishing');
+  assert.equal(count.textContent, '0');
+
+  const noTickets = fishingGame([], true, false);
+  noTickets.open('fishing');
+  noTickets.click();
+  assert.equal(noTickets.get('#fishing-message').textContent, 'You need a Fish Ticket to fish. Buy more in the shop!');
+  noTickets.tick(500);
+  assert.equal(noTickets.get('#fishing-message').textContent, 'You need a Fish Ticket to fish. Buy more in the shop!');
 });

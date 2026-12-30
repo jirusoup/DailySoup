@@ -681,6 +681,34 @@ html, body {
   gap: 8px;
 }
 
+.fishing-counter {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #000b;
+  font-size: 12px;
+}
+
+.fishing-counter img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.fishing-tickets {
+  top: 8px;
+  left: 8px;
+}
+
+.fishing-catch-count {
+  right: 8px;
+  bottom: max(24px, calc(env(safe-area-inset-bottom, 0px) + 24px));
+}
+
 .fishing-message {
   padding: 6px 8px;
   border-radius: 4px;

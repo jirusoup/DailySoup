@@ -65,6 +65,8 @@ const STATUS_CONFIG = {
 const HOUR_MS = 60 * 60 * 1000;
 const SAVE_INTERVAL_MS = 15 * 1000;
 const TASK_REWARD = 5;
+const DAILY_FISH_TICKETS = 5;
+const FISH_TICKET_PRICE = 5;
 const DEFAULT_STATE = {
   coins: 0,
   inventory: {},
@@ -78,6 +80,8 @@ const DEFAULT_STATE = {
   criticalHungerMs: 0,
   neglectedNeedsMs: 0,
   lastGiftDate: '',
+  fishTickets: 0,
+  lastTicketDate: '',
   eggHatchesAt: null,
   lastUpdate: Date.now(),
 };
@@ -103,6 +107,10 @@ const toyShopItems = $('#toyshop-items');
 const toyShopMessage = $('#toyshop-message');
 const toyShopCoinCount = $('#toyshop-coin-count');
 const toyInventory = $('#toy-inventory');
+const fishTicketCounts = document.querySelectorAll('[data-fish-ticket-count]');
+const ticketShopMessage = $('#tickets-message');
+const ticketShopCoinCount = $('#tickets-coin-count');
+const ticketBuyButton = $('#buy-fish-ticket');
 const feedConfirmDialog = $('#feed-confirm-dialog');
 const feedConfirmTitle = $('#feed-confirm-title');
 const feedConfirmYes = $('#feed-confirm-yes');
@@ -232,10 +240,20 @@ function updateForElapsedTime(now = Date.now()) {
   state.lastUpdate = Math.max(now, state.lastUpdate);
 }
 
+function grantDailyFishTickets() {
+  const today = getLocalDateKey();
+  if (state.lastTicketDate === today) return;
+  state.fishTickets += DAILY_FISH_TICKETS;
+  state.lastTicketDate = today;
+}
+
 function render() {
   coinCount.textContent = String(state.coins);
   groceryCoinCount.textContent = String(state.coins);
   toyShopCoinCount.textContent = String(state.coins);
+  ticketShopCoinCount.textContent = String(state.coins);
+  fishTicketCounts.forEach((element) => { element.textContent = String(state.fishTickets); });
+  ticketBuyButton.disabled = state.coins < FISH_TICKET_PRICE;
   dailyGiftButton.hidden = state.lastGiftDate === getLocalDateKey();
   renderFoodShop();
   renderFoodInventory();
@@ -415,6 +433,61 @@ function buyToy(toyId) {
 
   render();
   toyShopMessage.textContent = `You bought ${item.name}!`;
+}
+
+function requestTicketPurchase() {
+  if (!saveKey) return;
+  if (state.coins < FISH_TICKET_PRICE) {
+    ticketShopMessage.textContent = `You need ${FISH_TICKET_PRICE} coins to buy a Fish Ticket.`;
+    return;
+  }
+  pendingFoodAction = { type: 'buyTicket' };
+  feedConfirmTitle.textContent = 'Buy Fish Ticket?';
+  feedConfirmDialog.showModal();
+}
+
+function buyFishTicket() {
+  if (!saveKey || state.coins < FISH_TICKET_PRICE) return;
+
+  updateForElapsedTime();
+  grantDailyFishTickets();
+  const previousCoins = state.coins;
+  state.coins -= FISH_TICKET_PRICE;
+  state.fishTickets += 1;
+  if (!save()) {
+    state.coins = previousCoins;
+    state.fishTickets -= 1;
+    render();
+    ticketShopMessage.textContent = 'Could not save your Fish Ticket purchase. Please try again.';
+    return;
+  }
+
+  render();
+  ticketShopMessage.textContent = 'You bought a Fish Ticket!';
+}
+
+function useFishTicket(event) {
+  if (!saveKey) {
+    event.preventDefault();
+    return;
+  }
+
+  updateForElapsedTime();
+  grantDailyFishTickets();
+  if (state.fishTickets < 1) {
+    render();
+    event.preventDefault();
+    return;
+  }
+
+  state.fishTickets -= 1;
+  if (!save()) {
+    state.fishTickets += 1;
+    render();
+    event.preventDefault();
+    return;
+  }
+  render();
 }
 
 function playWithToy(toyId) {
@@ -735,6 +808,8 @@ function load(profile) {
     Number.isFinite(state.inventory[id]) ? Math.max(0, Math.floor(state.inventory[id])) : 0,
   ]));
   state.lastGiftDate = typeof state.lastGiftDate === 'string' ? state.lastGiftDate : '';
+  state.lastTicketDate = typeof state.lastTicketDate === 'string' ? state.lastTicketDate : '';
+  state.fishTickets = Number.isFinite(state.fishTickets) ? Math.max(0, Math.floor(state.fishTickets)) : 0;
   state.appearance = Number.isFinite(state.appearance) ? clamp(state.appearance) : 0;
   state.wellFedMs = Number.isFinite(state.wellFedMs) ? Math.max(0, state.wellFedMs) : 0;
   state.health = Number.isFinite(state.health) ? clamp(state.health) : DEFAULT_STATE.health;
@@ -746,6 +821,7 @@ function load(profile) {
     : 0;
 
   updateForElapsedTime();
+  grantDailyFishTickets();
   renderTasks();
   render();
   save();
@@ -800,6 +876,7 @@ function claimDailyGift() {
 }
 
 dailyGiftButton.addEventListener('click', claimDailyGift);
+document.addEventListener('dailysoup:fish-cast', useFishTicket);
 document.addEventListener('dailysoup:fish-caught', rewardFish);
 taskRepeat.addEventListener('change', () => {
   taskWeekdays.hidden = taskRepeat.value !== 'weekly';
@@ -827,6 +904,7 @@ toyShopItems.addEventListener('click', (event) => {
   const button = event.target.closest('[data-buy-toy]');
   if (button) requestToyPurchase(button.dataset.buyToy);
 });
+ticketBuyButton.addEventListener('click', requestTicketPurchase);
 toyInventory.addEventListener('click', (event) => {
   const button = event.target.closest('[data-use-toy]');
   if (button) playWithToy(button.dataset.useToy);
@@ -840,6 +918,7 @@ feedConfirmYes.addEventListener('click', () => {
   pendingFoodAction = null;
   feedConfirmDialog.close();
   if (action?.type === 'buyToy') buyToy(action.foodId);
+  if (action?.type === 'buyTicket') buyFishTicket();
   if (action?.type === 'buy') buyFood(action.foodId);
   if (action?.type === 'feed') feedFood(action.foodId);
 });
@@ -883,6 +962,7 @@ try {
 window.setInterval(() => {
   if (!saveKey) return;
   updateForElapsedTime();
+  grantDailyFishTickets();
   if (renderedTaskDate !== getLocalDateKey()) renderTasks();
   render();
   if (Date.now() - lastSavedAt >= SAVE_INTERVAL_MS) save();
@@ -892,6 +972,7 @@ window.addEventListener('pagehide', save);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && saveKey) {
     updateForElapsedTime();
+    grantDailyFishTickets();
     if (renderedTaskDate !== getLocalDateKey()) renderTasks();
     render();
     save();
