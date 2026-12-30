@@ -26,7 +26,7 @@ const STATUS_CONFIG = {
     happinessPointsPerHour: 10,
   },
   fishing: {
-    happiness: 10,
+    energy: 10,
   },
   health: {
     neglectDelayHours: 6,
@@ -560,12 +560,12 @@ function rewardFish(event) {
   }
 
   updateForElapsedTime();
-  const previousHappiness = state.happiness;
+  const previousEnergy = state.energy;
   const previousCoins = state.coins;
-  state.happiness = clamp(state.happiness + STATUS_CONFIG.fishing.happiness);
+  state.energy = clamp(state.energy + STATUS_CONFIG.fishing.energy);
   state.coins += event.detail.coins;
   if (!save()) {
-    state.happiness = previousHappiness;
+    state.energy = previousEnergy;
     state.coins = previousCoins;
     render();
     event.preventDefault();

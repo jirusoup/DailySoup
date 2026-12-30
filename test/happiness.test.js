@@ -72,15 +72,15 @@ test('hunger at or below 50 earns no well-fed happiness', () => {
   assert.ok(Math.abs(state.happiness - (60 - 100 / 18)) < 0.001);
 });
 
-test('fish rewards save coins and happiness together and roll back on failure', () => {
+test('fish rewards save coins and energy together and roll back on failure', () => {
   for (const saved of [true, false]) {
-    const state = { coins: 7, happiness: 80 };
+    const state = { coins: 7, energy: 80 };
     let prevented = false;
     let savedState;
     const context = {
       state,
       saveKey: 'profile',
-      STATUS_CONFIG: { fishing: { happiness: 10 } },
+      STATUS_CONFIG: { fishing: { energy: 10 } },
       updateForElapsedTime() {},
       clamp: (value) => Math.min(100, value),
       save() { savedState = { ...state }; return saved; },
@@ -88,8 +88,8 @@ test('fish rewards save coins and happiness together and roll back on failure', 
     };
     const reward = vm.runInNewContext(`${rewardFish}\nrewardFish`, context);
     reward({ detail: { coins: 15 }, preventDefault() { prevented = true; } });
-    assert.deepEqual(savedState, { coins: 22, happiness: 90 });
-    assert.deepEqual(state, saved ? { coins: 22, happiness: 90 } : { coins: 7, happiness: 80 });
+    assert.deepEqual(savedState, { coins: 22, energy: 90 });
+    assert.deepEqual(state, saved ? { coins: 22, energy: 90 } : { coins: 7, energy: 80 });
     assert.equal(prevented, !saved);
   }
 });
