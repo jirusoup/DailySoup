@@ -31,6 +31,7 @@
   }
 
   function setState(next, now) {
+    const previousState = state;
     state = next;
     stateStarted = now;
     const fishing = ['casting', 'waiting', 'bite', 'reeling', 'missed'].includes(state);
@@ -52,6 +53,9 @@
     };
     message.textContent = messages[state];
     if (state === 'waiting') biteDelay = 3500 + Math.random() * 4500;
+    if (state === 'caught' && previousState === 'reeling') {
+      document.dispatchEvent(new CustomEvent('dailysoup:fish-caught'));
+    }
   }
 
   function draw(now) {
