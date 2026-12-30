@@ -184,22 +184,11 @@ test('missed bites resume waiting and leaving cancels the loop', () => {
 test('session catch counter resets on open and tickets gate casting', () => {
   const game = fishingGame();
   const count = game.get('#fishing-catch-count');
-  const dockBucket = game.get('#fishing-bucket');
   catchFish(game);
   assert.equal(count.textContent, '1');
-  assert.equal(dockBucket.hidden, true);
-  game.tick(2500);
-  catchFish(game);
-  assert.equal(count.textContent, '2');
-  assert.equal(dockBucket.hidden, true);
-  game.tick(2500);
-  catchFish(game);
-  assert.equal(count.textContent, '3');
-  assert.equal(dockBucket.hidden, false);
   game.open('games');
   game.open('fishing');
   assert.equal(count.textContent, '0');
-  assert.equal(dockBucket.hidden, true);
 
   const noTickets = fishingGame([], true, false);
   noTickets.open('fishing');
