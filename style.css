@@ -1251,3 +1251,28 @@ button.food-card:active {
 .toast.show {
   opacity: 1;
 }
+
+.announcement-list {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  max-height: 40vh;
+  overflow-y: auto;
+  text-align: left;
+}
+
+.announcement-list li {
+  padding: 8px 10px;
+  background: var(--accent-2);
+  border: 3px solid #000;
+  border-radius: 10px;
+  font-size: 8px;
+  line-height: 1.5;
+}
+
+.announcement-list strong,
+.announcement-list time {
+  display: block;
+}
