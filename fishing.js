@@ -7,7 +7,7 @@
   const message = document.querySelector('#fishing-message');
   const action = document.querySelector('#fishing-action');
 
-  const characterPosition = { x: 34, y: 105 };
+  const characterPosition = { x: 30, y: 99 };
   const rodTip = { x: 45, y: 29 };
   const bobberWater = { x: 147, y: 188 };
   const bobberNearDock = { x: 130, y: 178 };

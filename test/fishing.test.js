@@ -22,7 +22,7 @@ function fishingGame() {
         else delete this.attributes[name];
       },
       getBoundingClientRect() {
-        return { left: parseFloat(this.style.left || 0) * 1.8, top: parseFloat(this.style.top || 0) * 3.2, width: 64, height: 64 };
+        return { left: parseFloat(this.style.left || 0) * 1.8, top: parseFloat(this.style.top || 0) * 3.2, width: 72, height: 72 };
       },
     };
   }
@@ -77,13 +77,13 @@ test('catch uses the rod tip, moves the bobber and resets', () => {
   game.click();
   game.tick(500);
   assert.equal(message.textContent, 'Waiting for a bite...');
-  assert.equal(segment.attributes.x1, '79');
-  assert.equal(segment.attributes.y1, '134');
+  assert.equal(segment.attributes.x1, '81');
+  assert.equal(segment.attributes.y1, '132');
   assert.equal('hidden' in line.attributes, false);
 
   game.get('#fishing-character').style.left = '20%';
   game.tick(3500);
-  assert.equal(segment.attributes.x1, '81');
+  assert.equal(segment.attributes.x1, '87');
   assert.equal(message.textContent, 'A bite! Reel now!');
   game.click();
   assert.match(game.get('#fishing-character').src, /fishingreeling\.gif$/);
